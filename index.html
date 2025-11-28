@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.1" />
+    <title>Detetive Virtual</title>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      rel="preconnect"
+      href="https://fonts.googleapis.com"
+    />
+    <link
+      rel="preconnect"
+      href="https://fonts.gstatic.com"
+      crossorigin
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <audio id="bgMusic" loop>
+      <source src="/data/bgm.mp3" type="audio/mpeg" volume="0.5">
+    </audio>
+  
+    <button onclick="toggleMusic()" class="music-btn">🎵 Toggle BGM</button>
+
+    <div class="history-fab" id="open-history" aria-label="Abrir histórico">
+      📜
+    </div>
+
+    <div class="app-shell">
+      <header class="top-bar">
+        <div class="scoreboard">
+          <div class="stat points-stat">
+            <div class="stat-header">
+              <svg class="stat-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>PONTOS</span>
+            </div>
+            <div class="points-container">
+              <strong id="score">0</strong>
+              <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+              </div>
+            </div>
+          </div>
+          <div class="stat lives-stat">
+            <div class="stat-header">
+              <svg class="stat-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="2" y="7" width="18" height="12" rx="2" stroke="currentColor" stroke-width="2"/>
+                <path d="M20 9V7C20 5.89543 19.1046 5 18 5H6C4.89543 5 4 5.89543 4 7V9" stroke="currentColor" stroke-width="2"/>
+                <rect x="6" y="11" width="2" height="4" fill="currentColor"/>
+                <rect x="10" y="11" width="2" height="4" fill="currentColor"/>
+                <rect x="14" y="11" width="2" height="4" fill="currentColor"/>
+              </svg>
+              <span>VIDAS</span>
+            </div>
+            <div class="lives-container">
+              <strong id="lives-count">5</strong>
+              <div class="lives" id="lives"></div>
+            </div>
+          </div>
+          <div class="stat timer-stat">
+            <div class="warning-symbols">
+              <svg class="warning-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 9V13M12 17H12.01M10.29 2.86L1.82 18C1.64547 18.3024 1.55299 18.6453 1.55201 18.9945C1.55103 19.3437 1.64158 19.6871 1.81445 19.9905C1.98733 20.2939 2.23675 20.5467 2.53773 20.7238C2.83871 20.9009 3.18082 20.9962 3.53 21H20.47C20.8192 20.9962 21.1613 20.9009 21.4623 20.7238C21.7633 20.5467 22.0127 20.2939 22.1856 19.9905C22.3584 19.6871 22.449 19.3437 22.448 18.9945C22.447 18.6453 22.3545 18.3024 22.18 18L13.71 2.86C13.5315 2.56631 13.2807 2.32311 12.9812 2.15447C12.6817 1.98584 12.3438 1.89725 12 1.89725C11.6562 1.89725 11.3183 1.98584 11.0188 2.15447C10.7193 2.32311 10.4685 2.56631 10.29 2.86Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <svg class="warning-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 9V13M12 17H12.01M10.29 2.86L1.82 18C1.64547 18.3024 1.55299 18.6453 1.55201 18.9945C1.55103 19.3437 1.64158 19.6871 1.81445 19.9905C1.98733 20.2939 2.23675 20.5467 2.53773 20.7238C2.83871 20.9009 3.18082 20.9962 3.53 21H20.47C20.8192 20.9962 21.1613 20.9009 21.4623 20.7238C21.7633 20.5467 22.0127 20.2939 22.1856 19.9905C22.3584 19.6871 22.449 19.3437 22.448 18.9945C22.447 18.6453 22.3545 18.3024 22.18 18L13.71 2.86C13.5315 2.56631 13.2807 2.32311 12.9812 2.15447C12.6817 1.98584 12.3438 1.89725 12 1.89725C11.6562 1.89725 11.3183 1.98584 11.0188 2.15447C10.7193 2.32311 10.4685 2.56631 10.29 2.86Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="timer-container">
+              <svg class="traffic-light left-traffic-light" viewBox="0 0 12 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="1" y="1" width="10" height="22" rx="2" stroke="currentColor" stroke-width="1.5" fill="rgba(0,0,0,0.2)"/>
+                <circle class="light yellow" cx="6" cy="6" r="3" fill="#fbbf24"/>
+                <circle class="light red" cx="6" cy="18" r="3" fill="rgba(251, 77, 61, 0.4)"/>
+              </svg>
+              <div class="timer-content">
+                <span>TEMPO</span>
+                <strong id="timer">30s</strong>
+              </div>
+              <svg class="traffic-light right-traffic-light" viewBox="0 0 12 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="1" y="1" width="10" height="22" rx="2" stroke="currentColor" stroke-width="1.5" fill="rgba(0,0,0,0.2)"/>
+                <circle class="light yellow" cx="6" cy="6" r="3" fill="#fbbf24"/>
+                <circle class="light red" cx="6" cy="18" r="3" fill="rgba(251, 77, 61, 0.4)"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="game-area">
+        <section class="message-panel">
+          <div class="panel-header">
+            <h2 class="panel-title">DETETIVE VIRTUAL</h2>
+            <p class="panel-progress">
+              Perguntas respondidas: <strong id="round-progress">0/10</strong>
+            </p>
+          </div>
+          <div class="tabs">
+            <button class="tab active" id="channel-indicator">E-MAIL</button>
+          </div>
+          <div class="message-wrap">
+            <div id="message-content" class="message-content"></div>
+          </div>
+        </section>
+
+        <section class="action-panel">
+          <div class="status">
+            <p id="status-label">Classifique a mensagem</p>
+          </div>
+
+          <div class="actions classification" id="classification-actions">
+            <button class="primary" id="safe-btn" onmouseenter="SoundFX.hover()">Seguro</button>
+            <button class="danger" id="phish-btn" onmouseenter="SoundFX.hover()">Phishing</button>
+          </div>
+
+          <div class="actions suspect hidden" id="suspect-actions">
+            <p>Toque nos elementos suspeitos desta mensagem.</p>
+            <p class="tip">
+              Dica: golpes de PIX costumam pressionar urgência ou alterar chaves
+              cadastradas.
+            </p>
+            <button class="secondary" id="finalizar-suspeita">
+              Concluir análise
+            </button>
+          </div>
+
+          <div class="feedback hidden" id="feedback-panel">
+            <h2>Feedback</h2>
+            <div id="feedback-text"></div>
+            <button class="primary" id="next-round">Próxima mensagem</button>
+          </div>
+
+        </section>
+      </main>
+    </div>
+
+    <template id="whatsapp-template">
+      <div class="whatsapp-card">
+        <div class="whatsapp-header">
+          <div class="contact-block">
+            <span class="contact-avatar"></span>
+            <div>
+              <span class="contact-name"></span>
+              <span class="contact-status"></span>
+            </div>
+          </div>
+          <span class="chat-time"></span>
+        </div>
+        <div class="chat-tags"></div>
+        <div class="whatsapp-messages"></div>
+      </div>
+    </template>
+
+    <template id="email-template">
+      <div class="email-card">
+        <div class="email-top">
+          <div class="email-avatar"></div>
+          <div class="email-from">
+            <div class="sender-row">
+              <span class="sender-name"></span>
+              <span class="email-time"></span>
+            </div>
+            <div class="sender-address"></div>
+            <div class="email-meta"></div>
+          </div>
+          <div class="email-actions">
+            <button class="email-action" aria-label="Responder">↩</button>
+            <button class="email-action" aria-label="Mais ações">⋮</button>
+          </div>
+        </div>
+        <div class="email-subject"></div>
+        <div class="email-tabs">
+          <button class="email-tab" data-tab="conta">CONTA</button>
+          <button class="email-tab" data-tab="anexos">ANEXOS</button>
+        </div>
+        <div class="email-tags"></div>
+        <div class="email-body"></div>
+        <div class="email-attachments"></div>
+      </div>
+    </template>
+
+    <div class="history-modal hidden" id="history-modal">
+      <div class="history-overlay" id="history-overlay"></div>
+      <div class="history-card">
+        <header>
+          <h3>Histórico de partidas</h3>
+          <button class="link-btn" id="clear-history">Limpar</button>
+        </header>
+        <ul class="history-list" id="history-list">
+          <li class="empty">Nenhuma partida registrada ainda.</li>
+        </ul>
+        <button class="secondary" id="close-history">Fechar</button>
+      </div>
+    </div>
+
+    <div class="tutorial-overlay" id="tutorial-overlay">
+      <div class="tutorial-card">
+        <h2>Bem-vindo, Detetive!</h2>
+        <p>
+          Golpes de phishing tentam enganar com mensagens falsas sobre PIX, promoções ou alertas.
+          Seu objetivo é identificar se a mensagem é segura ou phishing e marcar os elementos suspeitos.
+        </p>
+        <ul class="tutorial-list">
+          <li>Leia a mensagem e decida se é <strong>Seguro</strong> ou <strong>Phishing</strong>.</li>
+          <li>Se for phishing, clique nos trechos suspeitos (links estranhos, urgência, pedidos de dados).</li>
+          <li>Ganhe pontos por acertos e rapidez. Você tem 3 vidas.</li>
+        </ul>
+        <button class="primary" id="tutorial-start">Começar</button>
+      </div>
+    </div>
+
+    <div class="endgame-modal hidden" id="endgame-modal">
+      <div class="endgame-overlay" id="modal-overlay"></div>
+      <div class="modal-card" role="dialog" aria-labelledby="modal-title">
+        <h2 id="modal-title">Fim de jogo</h2>
+        <p id="modal-summary" class="modal-summary"></p>
+        <ul id="modal-stats" class="modal-stats"></ul>
+        <div class="modal-actions">
+          <button class="secondary" id="close-modal">Fechar</button>
+          <button class="primary" id="retry-modal">Jogar novamente</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="script.js" type="module"></script>
+  </body>
+</html>
+
