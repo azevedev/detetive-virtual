@@ -1,1390 +1,862 @@
+const messages = [
+  // --- PHISHING (GOLPES) ---
+  {
+    id: "wa-phish-pix",
+    channel: "WhatsApp",
+    isPhishing: true,
+    title: "Erro no cadastro PIX",
+    whatsapp: {
+      contact: "Suporte PIX",
+      status: "digitando...",
+      time: "08:15",
+      avatar: { text: "PX", color: "#f97316" },
+      tags: ["Alerta", "PIX"],
+      messages: [
+        {
+          from: "other",
+          html: `<span class="false-positive" data-false-positive="wa-phish-pix-cumprimento">Bom dia!</span> Identificamos um <span class="suspect" data-suspect="wa-phish-pix-erro">erro na sua chave PIX</span>.`,
+        },
+        {
+          from: "other",
+          html: `Para evitar o bloqueio, acesse <span class="suspect" data-suspect="wa-phish-pix-link">pix-atualiza.app/br</span> e <span class="false-positive" data-false-positive="wa-phish-pix-valide">valide seus dados</span>.`,
+        },
+      ],
+    },
+    suspiciousElements: [
+      {
+        id: "wa-phish-pix-erro",
+        label: "Senso de urgência falso",
+        explanation: "O banco avisa sobre erros no próprio aplicativo, não via chat.",
+      },
+      {
+        id: "wa-phish-pix-link",
+        label: "Link externo",
+        explanation: "Endereços oficiais nunca usam domínios genéricos como '.app' ou '.net'.",
+      },
+    ],
+    falsePositives: [
+      {
+        id: "wa-phish-pix-cumprimento",
+        label: "Cumprimento normal",
+        explanation: "Um simples 'Bom dia!' não é suspeito, mas está sendo usado para dar credibilidade ao golpe.",
+      },
+      {
+        id: "wa-phish-pix-valide",
+        label: "Instrução aparentemente legítima",
+        explanation: "A frase 'valide seus dados' soa oficial, mas está acompanhando um link suspeito.",
+      },
+    ],
+    feedback: {
+      phishSummary: "Golpe clássico de atualização cadastral falsa.",
+      tips: ["Nunca clique em links de suporte via WhatsApp."],
+    },
+  },
+  {
+    id: "wa-phish-emprego",
+    channel: "WhatsApp",
+    isPhishing: true,
+    title: "Vaga de Emprego",
+    whatsapp: {
+      contact: "Recrutadora RH",
+      status: "online",
+      time: "14:30",
+      avatar: { text: "RH", color: "#a855f7" },
+      tags: ["Oportunidade"],
+      messages: [
+        {
+          from: "other",
+          html: `<span class="false-positive" data-false-positive="wa-phish-emprego-cumprimento">Olá!</span> Selecionamos seu perfil para <span class="suspect" data-suspect="wa-phish-emprego-salario">vaga home office de R$ 4.500</span> sem entrevista.`,
+        },
+        {
+          from: "other",
+          html: `Pague apenas a <span class="suspect" data-suspect="wa-phish-emprego-taxa">taxa de inscrição de R$ 50</span> para <span class="false-positive" data-false-positive="wa-phish-emprego-comecar">começar hoje</span>.`,
+        },
+      ],
+    },
+    suspiciousElements: [
+      {
+        id: "wa-phish-emprego-salario",
+        label: "Salário incompatível/Fácil",
+        explanation: "Promessas de alto ganho sem processo seletivo são iscas.",
+      },
+      {
+        id: "wa-phish-emprego-taxa",
+        label: "Cobrança para trabalhar",
+        explanation: "Nenhuma empresa séria cobra do candidato para participar.",
+      },
+    ],
+    falsePositives: [
+      {
+        id: "wa-phish-emprego-cumprimento",
+        label: "Cumprimento educado",
+        explanation: "Um simples 'Olá!' não é suspeito, mas está sendo usado para criar confiança falsa.",
+      },
+      {
+        id: "wa-phish-emprego-comecar",
+        label: "Promessa de início rápido",
+        explanation: "A frase 'começar hoje' parece positiva, mas está acompanhando uma cobrança suspeita.",
+      },
+    ],
+    feedback: {
+      phishSummary: "Falsa oferta de emprego visando roubar dinheiro da 'taxa'.",
+      tips: ["Desconfie de contratações imediatas via mensagem."],
+    },
+  },
+  {
+    id: "wa-phish-banco",
+    channel: "WhatsApp",
+    isPhishing: true,
+    title: "Acesso Suspeito",
+    whatsapp: {
+      contact: "Segurança Banco",
+      status: "online",
+      time: "09:12",
+      avatar: { text: "SB", color: "#ef4444" },
+      tags: ["Segurança"],
+      messages: [
+        {
+          from: "other",
+          html: `⚠️ <span class="suspect" data-suspect="wa-phish-banco-urgencia">BLOQUEIO IMEDIATO</span>: <span class="false-positive" data-false-positive="wa-phish-banco-tentativa">Tentativa de acesso em outro estado</span>.`,
+        },
+        {
+          from: "other",
+          html: `<span class="false-positive" data-false-positive="wa-phish-banco-confirme">Confirme sua senha e token</span> no link: <span class="suspect" data-suspect="wa-phish-banco-link-fake">banco-seguro-web.com/validar</span>`,
+        },
+      ],
+    },
+    suspiciousElements: [
+      {
+        id: "wa-phish-banco-urgencia",
+        label: "Terror psicológico",
+        explanation: "Uso de caixa alta e ameaça de bloqueio para causar pânico.",
+      },
+      {
+        id: "wa-phish-banco-link-fake",
+        label: "Site falso",
+        explanation: "O banco nunca pede senha ou token através de links.",
+      },
+    ],
+    falsePositives: [
+      {
+        id: "wa-phish-banco-tentativa",
+        label: "Informação aparentemente legítima",
+        explanation: "A frase 'tentativa de acesso em outro estado' parece uma informação real de segurança, mas está sendo usada para criar urgência falsa.",
+      },
+      {
+        id: "wa-phish-banco-confirme",
+        label: "Instrução que parece oficial",
+        explanation: "A palavra 'confirme' soa como uma ação normal de segurança, mas está acompanhando um link suspeito.",
+      },
+    ],
+    feedback: {
+      phishSummary: "Tenta roubar credenciais simulando uma falha de segurança.",
+      tips: ["Abra o app do banco para verificar notificações reais."],
+    },
+  },
+  {
+    id: "email-phish-correios",
+    channel: "E-mail",
+    isPhishing: true,
+    title: "Taxa de Entrega",
+    email: {
+      subject: "Seu pacote foi retido na alfândega",
+      sender: {
+        name: "Logística Express",
+        email: "rastreio@logistica-br-express.com",
+        emailHtml: '<span class="suspect" data-suspect="email-phish-correios-remetente">rastreio@logistica-br-express.com</span>',
+      },
+      avatarText: "LE",
+      avatarColor: "#facc15",
+      time: "11:00",
+      meta: "para mim",
+      tags: ["Entrega"],
+      bodyHtml: `
+        <p>Olá,</p>
+        <p>Informamos que <span class="false-positive" data-false-positive="email-phish-correios-pedido">seu pedido está parado</span> na alfândega brasileira.</p>
+        <div style="background: rgba(255,170,0,0.15); border-left: 4px solid #ffaa00; padding: 18px; margin: 20px 0; border-radius: 4px;">
+          <p style="margin: 0 0 10px 0;"><strong style="color: #ffaa00;">⚠️ AÇÃO NECESSÁRIA</strong></p>
+          <p style="margin: 0;">É necessário pagar a <span class="suspect" data-suspect="email-phish-correios-taxa">taxa alfandegária</span> de <strong>R$ 47,90</strong> para liberar sua encomenda.</p>
+        </div>
+        <p>Para realizar o pagamento, acesse nosso portal seguro:</p>
+        <div style="background: rgba(138,180,248,0.1); border: 1px solid rgba(138,180,248,0.3); padding: 15px; margin: 15px 0; border-radius: 4px; text-align: center;">
+          <p style="margin: 0 0 10px 0; font-size: 0.9rem; color: #94a3b8;">Clique no link abaixo para pagar:</p>
+          <p style="margin: 0;"><span class="suspect" data-suspect="email-phish-correios-link" style="color: #8ab4f8; text-decoration: underline; font-weight: 600;">pagamento-rastreio.net</span></p>
+        </div>
+        <p>Após o pagamento, você poderá <span class="false-positive" data-false-positive="email-phish-correios-emitir">emitir o PIX</span> e sua encomenda será liberada em até 24 horas.</p>
+        <hr style="border: none; border-top: 1px solid rgba(255,255,255,0.1); margin: 25px 0;">
+        <p style="margin: 0; font-size: 0.9rem; color: #94a3b8;">Atenciosamente,<br><strong>Equipe Logística Express</strong><br>Central de Atendimento</p>
+      `,
+      attachments: ["Guia_Pagamento_Taxa.pdf"],
+    },
+    suspiciousElements: [
+      {
+        id: "email-phish-correios-remetente",
+        label: "Remetente não oficial",
+        explanation: "Empresas oficiais (Correios, transportadoras) usam domínios próprios.",
+      },
+      {
+        id: "email-phish-correios-taxa",
+        label: "Taxa Suspeita",
+        explanation: "Golpistas podem usar de taxas reais para tentar te enganar.",
+      },
+      {
+        id: "email-phish-correios-link",
+        label: "Link genérico",
+        explanation: "Pagamentos de taxas devem ser feitos no site oficial da transportadora.",
+      },
+      {
+        id: "email-phish-correios-attachment-0",
+        label: "Anexo suspeito",
+        explanation: "Golpistas podem enviar PDFs falsos para parecerem legítimos. Sempre verifique o remetente antes de abrir anexos.",
+      },
+    ],
+    falsePositives: [
+      {
+        id: "email-phish-correios-pedido",
+        label: "Informação sobre pedido",
+        explanation: "A frase 'Seu pedido está parado' parece uma informação legítima, mas está sendo usada para criar urgência falsa.",
+      },
+      {
+        id: "email-phish-correios-emitir",
+        label: "Ação aparentemente normal",
+        explanation: "A frase 'emitir o PIX' soa como uma ação legítima, mas está acompanhando um link suspeito.",
+      },
+    ],
+    feedback: {
+      phishSummary: "Golpe da taxa de entrega falsa.",
+      tips: ["Confira o código de rastreio no site oficial dos Correios."],
+    },
+  },
+  {
+    id: "email-phish-streaming",
+    channel: "E-mail",
+    isPhishing: true,
+    title: "Assinatura Suspensa",
+    email: {
+      subject: "Sua assinatura foi cancelada",
+      sender: {
+        name: "Serviço de Streaming",
+        email: "suporte@netflix-pagamentos-br.com",
+        emailHtml: '<span class="suspect" data-suspect="email-phish-streaming-email-fake">suporte@netflix-pagamentos-br.com</span>',
+      },
+      avatarText: "N",
+      avatarColor: "#ef4444",
+      time: "18:45",
+      meta: "Urgente",
+      tags: ["Assinatura"],
+      bodyHtml: `
+        <p>Olá,</p>
+        <p>Identificamos um problema com o método de pagamento da sua conta.</p>
+        <div style="background: rgba(239,68,68,0.15); border-left: 4px solid #ef4444; padding: 18px; margin: 20px 0; border-radius: 4px;">
+          <h4 style="margin: 0 0 10px 0; color: #ef4444; font-size: 1rem;">🔴 Pagamento Recusado</h4>
+          <p style="margin: 0;"><span class="false-positive" data-false-positive="email-phish-streaming-pagamento">Não conseguimos processar seu pagamento</span> na última tentativa de cobrança.</p>
+        </div>
+        <p><strong>O que isso significa?</strong></p>
+        <p>Sua assinatura foi temporariamente suspensa. Para <span class="false-positive" data-false-positive="email-phish-streaming-historico">não perder seu histórico</span> de visualizações e recomendações personalizadas, atualize seus dados de pagamento imediatamente.</p>
+        <div style="background: rgba(138,180,248,0.1); border: 1px solid rgba(138,180,248,0.3); padding: 20px; margin: 20px 0; border-radius: 4px; text-align: center;">
+          <p style="margin: 0 0 15px 0; font-weight: 600;">Atualize seu cartão agora:</p>
+          <p style="margin: 0;"><span class="suspect" data-suspect="email-phish-streaming-link-roubo" style="color: #8ab4f8; text-decoration: underline; font-size: 1.1rem; font-weight: 600;">www.atualizar-cartao-streaming.com</span></p>
+        </div>
+        <p style="font-size: 0.9rem; color: #94a3b8;"><em>Este link expira em 24 horas por motivos de segurança.</em></p>
+        <hr style="border: none; border-top: 1px solid rgba(255,255,255,0.1); margin: 25px 0;">
+        <p style="margin: 0; font-size: 0.9rem; color: #94a3b8;">Equipe de Suporte<br><strong>Serviço de Streaming</strong></p>
+      `,
+      attachments: ["Atualizacao_Cartao_Urgente.zip"],
+    },
+    suspiciousElements: [
+      {
+        id: "email-phish-streaming-email-fake",
+        label: "Domínio longo/confuso",
+        explanation: "O domínio oficial é apenas 'netflix.com' ou 'mailer.netflix.com'.",
+      },
+      {
+        id: "email-phish-streaming-link-roubo",
+        label: "Coleta de cartão",
+        explanation: "O link leva a um formulário falso para clonar cartão.",
+      },
+      {
+        id: "email-phish-streaming-attachment-0",
+        label: "Anexo ZIP suspeito",
+        explanation: "Arquivos ZIP em e-mails de 'atualização' podem conter malware. Empresas legítimas não enviam atualizações por e-mail.",
+      },
+    ],
+    falsePositives: [
+      {
+        id: "email-phish-streaming-pagamento",
+        label: "Problema aparentemente legítimo",
+        explanation: "A frase 'Não conseguimos processar seu pagamento' parece uma notificação real, mas está sendo usada para criar urgência falsa.",
+      },
+      {
+        id: "email-phish-streaming-historico",
+        label: "Preocupação legítima",
+        explanation: "A preocupação com 'não perder seu histórico' parece válida, mas está sendo usada para pressionar o usuário a clicar no link suspeito.",
+      },
+    ],
+    feedback: {
+      phishSummary: "E-mail simulando serviço famoso para roubar dados de cartão.",
+      tips: ["Verifique sua assinatura direto no app da TV ou celular."],
+    },
+  },
+  {
+    id: "email-phish-gov",
+    channel: "E-mail",
+    isPhishing: true,
+    title: "Restituição do Governo",
+    email: {
+      subject: "Valores a receber liberados",
+      sender: {
+        name: "Portal Gov.br",
+        email: "comunicado@gov-valores.org",
+        emailHtml: '<span class="suspect" data-suspect="email-phish-gov-dominio-org">comunicado@gov-valores.org</span>',
+      },
+      avatarText: "GV",
+      avatarColor: "#005c4b",
+      time: "07:30",
+      meta: "Governo",
+      tags: ["Financeiro"],
+      bodyHtml: `
+        <p>Prezado(a) Cidadão(ã),</p>
+        <p>O <strong>Portal Gov.br</strong> identificou valores disponíveis para resgate em sua conta.</p>
+        <div style="background: rgba(10,255,96,0.15); border-left: 4px solid #0aff60; padding: 20px; margin: 20px 0; border-radius: 4px;">
+          <h4 style="margin: 0 0 15px 0; color: #0aff60; font-size: 1.1rem;">💰 Valores Disponíveis</h4>
+          <p style="margin: 0; font-size: 1.3rem; font-weight: 700; color: #0aff60;">Você possui <span class="suspect" data-suspect="email-phish-gov-valor">R$ 2.400,00 esquecidos</span> no banco.</p>
+        </div>
+        <p><strong>Como resgatar:</strong></p>
+        <ol style="margin: 15px 0; padding-left: 25px; line-height: 1.8;">
+          <li>Baixe o formulário em anexo</li>
+          <li>Preencha todos os campos solicitados</li>
+          <li>Para <span class="false-positive" data-false-positive="email-phish-gov-sacar">sacar via PIX</span>, <span class="false-positive" data-false-positive="email-phish-gov-confirme">confirme seus dados bancários</span> no documento</li>
+          <li>Envie o formulário preenchido para processamento</li>
+        </ol>
+        <div style="background: rgba(255,255,255,0.05); padding: 15px; margin: 20px 0; border-radius: 4px; border: 1px solid rgba(255,255,255,0.1);">
+          <p style="margin: 0; font-size: 0.9rem;"><strong>⚠️ Importante:</strong> Este valor ficará disponível por tempo limitado. Não deixe para depois!</p>
+        </div>
+        <hr style="border: none; border-top: 1px solid rgba(255,255,255,0.1); margin: 25px 0;">
+        <p style="margin: 0; font-size: 0.85rem; color: #94a3b8;">Portal Gov.br - Sistema de Valores a Receber<br>Ministério da Economia</p>
+      `,
+      attachments: ["Formulario_Resgate.exe"],
+    },
+    suspiciousElements: [
+      {
+        id: "email-phish-gov-dominio-org",
+        label: "Final .org",
+        explanation: "Sites e e-mails do governo brasileiro terminam sempre em .gov.br.",
+      },
+      {
+        id: "email-phish-gov-valor",
+        label: "Valor atrativo",
+        explanation: "Usar valores altos é uma tática para reduzir o senso crítico.",
+      },
+      {
+        id: "email-phish-gov-attachment-0",
+        label: "Anexo Executável",
+        explanation: "Arquivos .exe em e-mails são extremamente suspeitos. O governo nunca envia executáveis por e-mail.",
+      },
+    ],
+    falsePositives: [
+      {
+        id: "email-phish-gov-sacar",
+        label: "Ação aparentemente legítima",
+        explanation: "A frase 'sacar via PIX' parece uma ação normal, mas está sendo usada para criar falsa legitimidade ao golpe.",
+      },
+      {
+        id: "email-phish-gov-confirme",
+        label: "Instrução que parece oficial",
+        explanation: "A frase 'confirme seus dados bancários' soa como uma ação de segurança normal, mas está acompanhando um anexo executável suspeito.",
+      },
+    ],
+    feedback: {
+      phishSummary: "Golpe dos 'Valores a Receber' usando e-mail falso do governo.",
+      tips: ["Consulte valores apenas no site bcb.gov.br."],
+    },
+  },
+  {
+    id: "email-phish-cloud",
+    channel: "E-mail",
+    isPhishing: true,
+    title: "Armazenamento Cheio",
+    email: {
+      subject: "Ação necessária: Você ficou sem espaço",
+      sender: {
+        name: "Cloud Storage",
+        email: "no-reply@cloud-limit-alert.net",
+        emailHtml: '<span class="suspect" data-suspect="email-phish-cloud-email-cloud">no-reply@cloud-limit-alert.net</span>',
+      },
+      avatarText: "CL",
+      avatarColor: "#3b82f6",
+      time: "03:10",
+      meta: "Sistema",
+      tags: ["Armazenamento"],
+      bodyHtml: `
+        <p>Olá,</p>
+        <p>Este é um aviso automático do sistema de armazenamento em nuvem.</p>
+        <div style="background: rgba(239,68,68,0.15); border-left: 4px solid #ef4444; padding: 18px; margin: 20px 0; border-radius: 4px;">
+          <h4 style="margin: 0 0 10px 0; color: #ef4444; font-size: 1rem;">🚨 ALERTA CRÍTICO</h4>
+          <p style="margin: 0; font-weight: 600;"><span class="suspect" data-suspect="email-phish-cloud-arquivos">Seus arquivos serão deletados em 24h</span> devido ao limite de armazenamento excedido.</p>
+        </div>
+        <p>Para evitar a perda permanente de seus dados, você precisa confirmar sua conta imediatamente.</p>
+        <div style="background: rgba(10,255,96,0.15); border-left: 4px solid #0aff60; padding: 18px; margin: 20px 0; border-radius: 4px;">
+          <h4 style="margin: 0 0 10px 0; color: #0aff60; font-size: 1rem;">🎁 Oferta Especial</h4>
+          <p style="margin: 0;"><span class="suspect" data-suspect="email-phish-cloud-ganhe">Ganhe 50GB grátis</span> ao confirmar sua conta agora!</p>
+        </div>
+        <div style="background: rgba(138,180,248,0.1); border: 1px solid rgba(138,180,248,0.3); padding: 20px; margin: 20px 0; border-radius: 4px; text-align: center;">
+          <p style="margin: 0 0 15px 0; font-weight: 600;">Confirme sua conta:</p>
+          <p style="margin: 0;"><span class="suspect" data-suspect="email-phish-cloud-link-login" style="color: #8ab4f8; text-decoration: underline; font-size: 1.1rem; font-weight: 600;">cloud-login-seguro.com/bonus</span></p>
+        </div>
+        <p style="font-size: 0.9rem; color: #94a3b8;"><em>Esta oferta é válida apenas por 24 horas.</em></p>
+        <hr style="border: none; border-top: 1px solid rgba(255,255,255,0.1); margin: 25px 0;">
+        <p style="margin: 0; font-size: 0.9rem; color: #94a3b8;">Sistema de Notificações<br><strong>Cloud Storage</strong></p>
+      `,
+      attachments: ["Instalador_Cloud_Seguro.exe", "Termos_Uso.pdf"],
+    },
+    suspiciousElements: [
+      {
+        id: "email-phish-cloud-email-cloud",
+        label: "Remetente genérico",
+        explanation: "Serviços reais (Google, Dropbox) usam seus domínios oficiais.",
+      },
+      {
+        id: "email-phish-cloud-link-login",
+        label: "Página de login falsa",
+        explanation: "Tentativa de roubar senha do e-mail.",
+      },
+      {
+        id: "email-phish-cloud-arquivos",
+        label: "Aviso aparentemente legítimo",
+        explanation: "A frase 'Seus arquivos serão deletados em 24h' parece um aviso real de sistema, mas está sendo usada para criar urgência falsa.",
+      },
+      {
+        id: "email-phish-cloud-ganhe",
+        label: "Oferta aparentemente positiva",
+        explanation: "A frase 'Ganhe 50GB grátis' parece uma oferta legítima, mas está sendo usada como isca para fazer o usuário clicar no link suspeito.",
+      },
+      {
+        id: "email-phish-cloud-attachment-0",
+        label: "Instalador executável",
+        explanation: "Nunca baixe instaladores de serviços de nuvem por e-mail. Serviços legítimos não enviam instaladores por e-mail.",
+      },
+    ],
+    falsePositives: [
+      {
+        id: "email-phish-cloud-attachment-1",
+        label: "Termos de uso em PDF",
+        explanation: "PDFs de termos de uso são comuns em e-mails legítimos. O problema aqui é o contexto: um e-mail de phishing tentando fazer você baixar um instalador executável (.exe) junto com um PDF para parecer mais legítimo.",
+      },
+    ],
+    feedback: {
+      phishSummary: "Ameaça de deletar arquivos para forçar login em página falsa.",
+      tips: ["Verifique o espaço disponível nas configurações reais da conta."],
+    },
+  },
 
-export const messages = [
-    {
-      id: "wa-problema-cadastro",
-      channel: "WhatsApp",
-      isPhishing: true,
-      title: "Problema no cadastro PIX",
-      whatsapp: {
-        contact: "Suporte PIX 24h",
-        status: "digitando...",
-        time: "08:15",
-        avatar: { text: "PX", color: "#f97316" },
-        tags: ["Não verificado", "PIX"],
-        messages: [
-          {
-            from: "other",
-            html: `Bom dia! Identificamos um <span class="suspect" data-suspect="erro-pix">erro no cadastro da sua chave PIX</span>.`,
-          },
-          {
-            from: "other",
-            html: `Para corrigir, acesse <span class="suspect" data-suspect="link-falso">pix-ajuste.app/br</span> e escaneie o QR code.`,
-          },
-          {
-            from: "other",
-            html: `Envie o <span class="suspect" data-suspect="codigo-sms">código que chegar por SMS</span> ou sua chave será desativada.`,
-          },
-        ],
-      },
-      suspiciousElements: [
+  // --- SAFE (MENSAGENS REAIS/SEGURAS) ---
+  {
+    id: "wa-safe-mae",
+    channel: "WhatsApp",
+    isPhishing: false,
+    title: "Mensagem Familiar",
+    whatsapp: {
+      contact: "Mãe",
+      status: "online",
+      time: "10:05",
+      avatar: { text: "M", color: "#ec4899" },
+      tags: ["Pessoal"],
+      messages: [
         {
-          id: "erro-pix",
-          label: "Erro inexistente",
-          explanation:
-            "Bancos não avisam por WhatsApp sobre erros genéricos no cadastro do PIX.",
+          from: "other",
+          html: "Oi filho, tudo bem? A tia Cida mandou avisar que o almoço de domingo tá confirmado.",
         },
         {
-          id: "link-falso",
-          label: "Link fora do domínio oficial",
-          explanation: "Sites legítimos usam domínios do banco ou do gov.br.",
-        },
-        {
-          id: "codigo-sms",
-          label: "Pedido de código de verificação",
-          explanation: "Nunca compartilhe códigos recebidos por SMS.",
+          from: "other",
+          html: "Não esquece de levar aquele prato que você comprou.",
         },
       ],
-      feedback: {
-        phishSummary: "Golpe usa falso erro no cadastro e QR code para roubar acesso.",
-        tips: [
-          "Configure alertas apenas no app oficial.",
-          "Não compartilhe códigos de verificação.",
-        ],
-      },
     },
-    {
-      id: "wa-pix-bloqueado",
-      channel: "WhatsApp",
-      isPhishing: true,
-      title: "PIX bloqueado por suspeita",
-      whatsapp: {
-        contact: "Equipe Monitoramento",
-        status: "online",
-        time: "09:02",
-        avatar: { text: "EM", color: "#e11d48" },
-        tags: ["Alerta", "Urgente"],
-        messages: [
-          {
-            from: "other",
-            html: `⚠️ Detectamos <span class="suspect" data-suspect="transacao">transação suspeita</span> de R$ 4.800,00.`,
-          },
-          {
-            from: "other",
-            html: `Para evitar o bloqueio permanente, confirme seus dados no link <span class="suspect" data-suspect="link-suspeito">pix-protecao.io</span>.`,
-          },
-          {
-            from: "other",
-            html: `Sem a <span class="suspect" data-suspect="ameaca">confirmação em 2h</span>, sua conta ficará inativa.`,
-          },
-        ],
-      },
-      suspiciousElements: [
+    suspiciousElements: [],
+    feedback: {
+      safeSummary: "Conversa normal, sem pedidos de dinheiro, links ou urgência.",
+      tips: ["Golpes com familiares geralmente pedem dinheiro logo no início."],
+    },
+  },
+  {
+    id: "wa-safe-gerente",
+    channel: "WhatsApp",
+    isPhishing: false,
+    title: "Gerente do Banco",
+    whatsapp: {
+      contact: "Gerente Roberto (Itaú)",
+      status: "visto por último hoje",
+      time: "11:20",
+      avatar: { text: "GR", color: "#f97316" },
+      tags: ["Verificado"],
+      messages: [
         {
-          id: "transacao",
-          label: "Transação desconhecida",
-          explanation: "Golpistas inventam valores altos para gerar medo.",
+          from: "other",
+          html: "Bom dia, Carlos. Tudo certo? Vi que você tentou me ligar.",
         },
         {
-          id: "link-suspeito",
-          label: "Domínio estranho",
-          explanation: "Bancos brasileiros usam .com.br ou domínios oficiais.",
-        },
-        {
-          id: "ameaca",
-          label: "Ameaça de bloqueio",
-          explanation: "Bloqueios reais são comunicados pelo app e não exigem links.",
+          from: "other",
+          html: "Estou em reunião agora, mas te retorno pelo telefone fixo da agência em 15 minutos, ok?",
         },
       ],
-      feedback: {
-        phishSummary: "Mensagem intimida com bloqueio para roubar dados.",
-        tips: [
-          "Cheque alertas apenas no app do banco.",
-          "Desconfie de links encurtados ou domínios estrangeiros.",
-        ],
-      },
     },
-    {
-      id: "wa-reembolso-pix",
-      channel: "WhatsApp",
-      isPhishing: true,
-      title: "Reembolso do PIX",
-      whatsapp: {
-        contact: "Central Reembolsos",
-        status: "online",
-        time: "11:25",
-        avatar: { text: "CR", color: "#c084fc" },
-        tags: ["Oferta", "PIX"],
-        messages: [
-          {
-            from: "other",
-            html: `Temos um <span class="suspect" data-suspect="valor">reembolso de R$ 312,80</span> disponível pra você.`,
-          },
-          {
-            from: "other",
-            html: `Preencha o formulário <span class="suspect" data-suspect="formulario">pix-retorno.digital/forms</span> com seus dados bancários.`,
-          },
-          {
-            from: "other",
-            html: `Sem confirmar hoje, <span class="suspect" data-suspect="prazo">o valor expira</span>.`,
-          },
-        ],
-      },
-      suspiciousElements: [
+    suspiciousElements: [],
+    feedback: {
+      safeSummary: "Gerente legítimo: não pediu dados, não mandou link e marcou contato oficial.",
+      tips: ["Gerentes reais preferem resolver pendências por canais oficiais."],
+    },
+  },
+  {
+    id: "wa-safe-loja",
+    channel: "WhatsApp",
+    isPhishing: false,
+    title: "Confirmação de Loja",
+    whatsapp: {
+      contact: "Magalu (Conta Verificada)",
+      status: "online",
+      time: "16:40",
+      avatar: { text: "LU", color: "#3b82f6" },
+      tags: ["Oficial"],
+      messages: [
         {
-          id: "valor",
-          label: "Valor inesperado",
-          explanation: "Golpes prometem dinheiro fácil para obter informações.",
+          from: "other",
+          html: "Opa! Seu pedido #9923 chegou! 📦",
         },
         {
-          id: "formulario",
-          label: "Formulário externo",
-          explanation: "Reembolsos verdadeiros são feitos automaticamente pelo banco.",
+          from: "other",
+          html: "Esperamos que goste. Se precisar trocar, acesse 'Meus Pedidos' no nosso app oficial.",
         },
       ],
-      falsePositives: [
+    },
+    suspiciousElements: [],
+    feedback: {
+      safeSummary: "Aviso informativo. Direciona para o app oficial sem mandar links suspeitos.",
+      tips: ["Contas verificadas com selo verde são confiáveis."],
+    },
+  },
+  {
+    id: "email-safe-fatura",
+    channel: "E-mail",
+    isPhishing: false,
+    title: "Fatura de Cartão",
+    email: {
+      subject: "Sua fatura de Novembro fechou",
+      sender: {
+        name: "Nubank",
+        email: "todomundo@nubank.com.br",
+      },
+      avatarText: "NU",
+      avatarColor: "#8b5cf6",
+      time: "05:00",
+      meta: "Fatura Digital",
+      tags: ["Financeiro"],
+      bodyHtml: `
+        <p>Olá, Fulano.</p>
+        <p>Sua fatura de <strong>Novembro</strong> fechou e já está disponível para consulta.</p>
+        <div style="background: rgba(139,92,246,0.15); border-left: 4px solid #8b5cf6; padding: 18px; margin: 20px 0; border-radius: 4px;">
+          <p style="margin: 0 0 8px 0; font-size: 0.9rem; color: #94a3b8;">Valor da fatura</p>
+          <p style="margin: 0; font-size: 1.5rem; font-weight: 700; color: #8b5cf6;">R$ 350,00</p>
+          <p style="margin: 8px 0 0 0; font-size: 0.9rem; color: #94a3b8;">Vencimento: <strong>10 de Novembro</strong></p>
+        </div>
+        <p><strong>Formas de pagamento:</strong></p>
+        <ul style="margin: 15px 0; padding-left: 25px; line-height: 1.8;">
+          <li>Boleto em PDF (em anexo)</li>
+          <li>Pelo app Nubank</li>
+          <li>Débito automático (se configurado)</li>
+        </ul>
+        <hr style="border: none; border-top: 1px solid rgba(255,255,255,0.1); margin: 25px 0;">
+        <p style="margin: 0; font-size: 0.85rem; color: #94a3b8;">Nubank S.A. - CNPJ 26.093.537/0001-76<br>Este é um e-mail automático, por favor não responda.</p>
+      `,
+      attachments: ["fatura_nov.pdf"],
+    },
+    suspiciousElements: [],
+    feedback: {
+      safeSummary: "E-mail padrão de fatura. Remetente oficial e anexo PDF esperado.",
+      tips: ["Confira sempre se o remetente é o domínio exato do banco (@nubank.com.br)."],
+    },
+  },
+  {
+    id: "email-safe-newsletter",
+    channel: "E-mail",
+    isPhishing: false,
+    title: "Newsletter de Tecnologia",
+    email: {
+      subject: "As novidades da semana no mundo Tech",
+      sender: {
+        name: "TechNews",
+        email: "newsletter@technews.com.br",
+      },
+      avatarText: "TN",
+      avatarColor: "#10b981",
+      time: "09:00",
+      meta: "Assinatura",
+      tags: ["Notícias"],
+      bodyHtml: `
+        <p>Bom dia!</p>
+        <p>Confira as principais notícias desta semana no mundo Tech:</p>
+        <div style="background: rgba(255,255,255,0.05); padding: 20px; margin: 20px 0; border-radius: 4px; border: 1px solid rgba(255,255,255,0.1);">
+          <h4 style="margin: 0 0 15px 0; font-size: 1.1rem; color: #10b981;">📰 Destaques da Semana</h4>
+          <ul style="margin: 0; padding-left: 25px; line-height: 1.8;">
+            <li><strong>Novo processador lançado</strong> - Performance 40% superior</li>
+            <li><strong>Dicas de segurança cibernética</strong> - Como proteger seus dados</li>
+            <li><strong>Lançamentos de smartphones</strong> - Novos modelos chegam ao mercado</li>
+          </ul>
+        </div>
+        <p>Leia as matérias completas em nosso site: <a href="#" style="color: #8ab4f8; text-decoration: underline;">technews.com.br</a></p>
+        <hr style="border: none; border-top: 1px solid rgba(255,255,255,0.1); margin: 25px 0;">
+        <p style="margin: 0; font-size: 0.85rem; color: #94a3b8;">TechNews - Sua fonte de notícias de tecnologia<br><a href="#" style="color: #8ab4f8; text-decoration: underline; font-size: 0.85rem;">Cancelar inscrição</a> | <a href="#" style="color: #8ab4f8; text-decoration: underline; font-size: 0.85rem;">Gerenciar preferências</a></p>
+      `,
+    },
+    suspiciousElements: [],
+    feedback: {
+      safeSummary: "Conteúdo informativo solicitado (newsletter).",
+      tips: ["Links em newsletters devem levar para o site de notícias conhecido."],
+    },
+  },
+  {
+    id: "email-safe-alerta",
+    channel: "E-mail",
+    isPhishing: false,
+    title: "Novo Login Detectado",
+    email: {
+      subject: "Alerta de segurança: Novo acesso",
+      sender: {
+        name: "Google",
+        email: "no-reply@accounts.google.com",
+      },
+      avatarText: "G",
+      avatarColor: "#ef4444",
+      time: "22:15",
+      meta: "Segurança",
+      tags: ["Alerta"],
+      bodyHtml: `
+        <p>Olá,</p>
+        <p>Detectamos um novo acesso à sua conta Google.</p>
+        <div style="background: rgba(239,68,68,0.1); border-left: 4px solid #ef4444; padding: 18px; margin: 20px 0; border-radius: 4px;">
+          <p style="margin: 0 0 10px 0;"><strong>Detalhes do acesso:</strong></p>
+          <ul style="margin: 0; padding-left: 25px; line-height: 1.8; font-size: 0.95rem;">
+            <li><strong>Dispositivo:</strong> Windows</li>
+            <li><strong>Localização:</strong> São Paulo, Brasil</li>
+            <li><strong>Data e hora:</strong> Hoje, 22:15</li>
+          </ul>
+        </div>
+        <p><strong>Foi você?</strong></p>
+        <p>Se sim, você pode ignorar este e-mail com segurança.</p>
+        <p>Se não foi você, recomendamos que você:</p>
+        <ol style="margin: 15px 0; padding-left: 25px; line-height: 1.8;">
+          <li>Acesse sua conta imediatamente</li>
+          <li>Altere sua senha</li>
+          <li>Revise as atividades recentes da conta</li>
+        </ol>
+        <div style="background: rgba(255,255,255,0.05); padding: 15px; margin: 20px 0; border-radius: 4px; border: 1px solid rgba(255,255,255,0.1);">
+          <p style="margin: 0; font-size: 0.9rem;"><strong>💡 Dica de segurança:</strong> Use senhas fortes e únicas para cada conta.</p>
+        </div>
+        <hr style="border: none; border-top: 1px solid rgba(255,255,255,0.1); margin: 25px 0;">
+        <p style="margin: 0; font-size: 0.85rem; color: #94a3b8;">Google Account<br>Este e-mail foi enviado para notificá-lo sobre mudanças importantes na sua conta Google.<br>Você recebeu esta mensagem porque esta atividade ocorreu na sua conta.</p>
+      `,
+      attachments: ["Detalhes_Acesso.pdf"],
+    },
+    suspiciousElements: [],
+    falsePositives: [
+      {
+        id: "email-safe-alerta-attachment-0",
+        label: "Relatório de segurança",
+        explanation: "E-mails de segurança do Google podem incluir PDFs com detalhes do acesso. Este é um anexo legítimo quando vem de accounts.google.com.",
+      },
+    ],
+    feedback: {
+      safeSummary: "Alerta real de segurança. Remetente oficial e não obriga clique em link.",
+      tips: ["O Google envia alertas de accounts.google.com."],
+    },
+  },
+  {
+    id: "wa-safe-trabalho",
+    channel: "WhatsApp",
+    isPhishing: false,
+    title: "Colega de Trabalho",
+    whatsapp: {
+      contact: "Juliana (Marketing)",
+      status: "online",
+      time: "15:00",
+      avatar: { text: "JM", color: "#64748b" },
+      tags: ["Trabalho"],
+      messages: [
         {
-          id: "prazo",
-          label: "Prazo de expiração",
-          explanation: "Embora prazos possam parecer suspeitos, neste caso o prazo é apenas uma tática de pressão psicológica. O verdadeiro problema são o valor inesperado e o formulário externo.",
+          from: "other",
+          html: "Oi! Você pode me enviar aquele relatório em PDF?",
+        },
+        {
+          from: "other",
+          html: "O cliente vai chegar daqui a pouco e preciso imprimir.",
         },
       ],
-      feedback: {
-        phishSummary: "Promessa de reembolso para capturar dados bancários.",
-        tips: [
-          "Verifique extratos antes de fornecer informações.",
-          "Nunca compartilhe dados por links não oficiais.",
-        ],
-      },
     },
-    {
-      id: "wa-limite-aumentado",
-      channel: "WhatsApp",
-      isPhishing: true,
-      title: "Limite PIX aumentado",
-      whatsapp: {
-        contact: "Gerente Digital",
-        status: "online",
-        time: "17:40",
-        avatar: { text: "GD", color: "#10b981" },
-        tags: ["Promoção", "PIX"],
-        messages: [
-          {
-            from: "other",
-            html: `Parabéns! Oferecemos <span class="suspect" data-suspect="oferta">aumento imediato do limite PIX</span>.`,
-          },
-          {
-            from: "other",
-            html: `Basta confirmar identidade no painel <span class="suspect" data-suspect="sistema">limiteplus.app/banco</span>.`,
-          },
-          {
-            from: "other",
-            html: `Envie novamente sua <span class="suspect" data-suspect="selfie">selfie e documento</span>.`,
-          },
-        ],
-      },
-      suspiciousElements: [
+    suspiciousElements: [],
+    feedback: {
+      safeSummary: "Solicitação de trabalho comum em contexto profissional.",
+      tips: ["Pedidos de arquivos conhecidos (.pdf, .docx) geralmente são seguros."],
+    },
+  },
+  {
+    id: "wa-safe-amigo",
+    channel: "WhatsApp",
+    isPhishing: false,
+    title: "Amigo",
+    whatsapp: {
+      contact: "Pedro",
+      status: "online",
+      time: "19:30",
+      avatar: { text: "P", color: "#10b981" },
+      tags: ["Pessoal"],
+      messages: [
         {
-          id: "oferta",
-          label: "Oferta não solicitada",
-          explanation: "Mudanças de limite são feitas somente no app ou agência.",
+          from: "other",
+          html: "E aí, cara! Vai no churrasco do João sábado?",
         },
         {
-          id: "sistema",
-          label: "Sistema externo",
-          explanation: "Bancos não pedem selfies fora do aplicativo oficial.",
+          from: "other",
+          html: "Ele disse que vai ter picanha e cerveja gelada.",
         },
       ],
-      falsePositives: [
+    },
+    suspiciousElements: [],
+    feedback: {
+      safeSummary: "Conversa casual entre amigos, sem pedidos ou urgência.",
+      tips: ["Golpes geralmente começam com pedidos de dinheiro ou links suspeitos."],
+    },
+  },
+  {
+    id: "email-safe-promocao",
+    channel: "E-mail",
+    isPhishing: false,
+    title: "Promoção de Loja",
+    email: {
+      subject: "Black Friday: até 50% OFF",
+      sender: {
+        name: "Americanas",
+        email: "promocoes@americanas.com.br",
+      },
+      avatarText: "AM",
+      avatarColor: "#ef4444",
+      time: "08:00",
+      meta: "Promoção",
+      tags: ["Ofertas"],
+      bodyHtml: `
+        <p>Olá!</p>
+        <h3 style="margin: 0 0 20px 0; font-size: 1.5rem; color: #ef4444;">🛍️ Black Friday chegou!</h3>
+        <p>Prepare-se para as melhores ofertas do ano!</p>
+        <div style="background: rgba(239,68,68,0.15); border-left: 4px solid #ef4444; padding: 20px; margin: 20px 0; border-radius: 4px; text-align: center;">
+          <p style="margin: 0; font-size: 1.3rem; font-weight: 700; color: #ef4444;">ATÉ 50% OFF</p>
+          <p style="margin: 10px 0 0 0; font-size: 0.95rem;">em milhares de produtos</p>
+        </div>
+        <p><strong>O que você vai encontrar:</strong></p>
+        <ul style="margin: 15px 0; padding-left: 25px; line-height: 1.8;">
+          <li>Eletrônicos com super desconto</li>
+          <li>Roupas e acessórios em promoção</li>
+          <li>Casa e decoração com até 50% OFF</li>
+          <li>E muito mais!</li>
+        </ul>
+        <p>Confira todas as ofertas em: <strong>americanas.com.br</strong></p>
+        <p style="font-size: 0.9rem; color: #94a3b8;"><em>Promoção válida enquanto durarem os estoques. Aproveite!</em></p>
+        <hr style="border: none; border-top: 1px solid rgba(255,255,255,0.1); margin: 25px 0;">
+        <p style="margin: 0; font-size: 0.85rem; color: #94a3b8;">Americanas S.A.<br>Você está recebendo este e-mail porque se inscreveu para receber ofertas e promoções.<br><a href="#" style="color: #8ab4f8; text-decoration: underline; font-size: 0.85rem;">Cancelar inscrição</a> | <a href="#" style="color: #8ab4f8; text-decoration: underline; font-size: 0.85rem;">Gerenciar preferências</a></p>
+      `,
+      attachments: ["Catalogo_BlackFriday.pdf", "Cupom_Desconto.pdf"],
+    },
+    suspiciousElements: [],
+    falsePositives: [
+      {
+        id: "email-safe-promocao-attachment-0",
+        label: "Catálogo promocional",
+        explanation: "Lojas legítimas enviam catálogos em PDF por e-mail durante promoções. Este é um anexo esperado quando você se inscreveu para receber ofertas.",
+      },
+      {
+        id: "email-safe-promocao-attachment-1",
+        label: "Cupom de desconto",
+        explanation: "Cupons em PDF são comuns em e-mails promocionais de lojas conhecidas. Seguro quando vem do remetente oficial (@americanas.com.br).",
+      },
+    ],
+    feedback: {
+      safeSummary: "E-mail promocional legítimo. Remetente oficial (@americanas.com.br) e direciona para site oficial.",
+      tips: ["Sempre verifique se o domínio do remetente corresponde ao site oficial da empresa."],
+    },
+  },
+  {
+    id: "wa-safe-ifood",
+    channel: "WhatsApp",
+    isPhishing: false,
+    title: "iFood - Pedido Entregue",
+    whatsapp: {
+      contact: "iFood (Conta Verificada)",
+      status: "online",
+      time: "12:45",
+      avatar: { text: "IF", color: "#ea1d2c" },
+      tags: ["Oficial"],
+      messages: [
         {
-          id: "selfie",
-          label: "Pedido de selfie e documento",
-          explanation: "Embora pedir documentos possa parecer suspeito, o problema real aqui é que isso está sendo pedido fora do sistema oficial do banco. O pedido em si não é o problema - o problema é o contexto (sistema externo).",
+          from: "other",
+          html: "Seu pedido #12345 foi entregue! 🍕",
+        },
+        {
+          from: "other",
+          html: "Avalie sua experiência no app iFood.",
         },
       ],
-      feedback: {
-        phishSummary: "Golpe promete limite maior para roubar documentos.",
-        tips: [
-          "Confirme ofertas com seu gerente no canal oficial.",
-          "Desconfie de links desconhecidos pedindo biometria.",
-        ],
-      },
     },
-    {
-      id: "wa-acesso-suspeito",
-      channel: "WhatsApp",
-      isPhishing: true,
-      title: "Acesso suspeito na conta",
-      whatsapp: {
-        contact: "Segurança Banco Aurora",
-        status: "online",
-        time: "07:58",
-        avatar: { text: "BA", color: "#f87171" },
-        tags: ["Segurança", "Conta"],
-        messages: [
-          {
-            from: "other",
-            html: `Identificamos <span class="suspect" data-suspect="login">login não reconhecido</span> em Fortaleza.`,
-          },
-          {
-            from: "other",
-            html: `Clique em <span class="suspect" data-suspect="link">aurora-protecao.net</span> e confirme sua senha/token para bloquear.`,
-          },
-        ],
-      },
-      suspiciousElements: [
-        {
-          id: "login",
-          label: "Cidade aleatória",
-          explanation: "Golpes inventam acessos distantes para assustar.",
-        },
-        {
-          id: "link",
-          label: "Site não oficial",
-          explanation: "Bloqueio é feito dentro do aplicativo do banco.",
-        },
-      ],
-      feedback: {
-        phishSummary: "Mensagem de acesso suspeito empurra link falso.",
-        tips: [
-          "Ative notificações oficiais do banco.",
-          "Nunca informe senhas fora do app.",
-        ],
-      },
+    suspiciousElements: [],
+    feedback: {
+      safeSummary: "Notificação legítima de entrega. Conta verificada e sem links suspeitos.",
+      tips: ["Contas verificadas com selo verde são confiáveis."],
     },
-    {
-      id: "wa-cartao-bloqueado",
-      channel: "WhatsApp",
-      isPhishing: true,
-      title: "Cartão bloqueado",
-      whatsapp: {
-        contact: "Central Cartões",
-        status: "online",
-        time: "12:11",
-        avatar: { text: "CC", color: "#facc15" },
-        tags: ["Cartão", "Urgente"],
-        messages: [
-          {
-            from: "other",
-            html: `<span class="suspect" data-suspect="bloqueio">Seu cartão foi bloqueado</span> por segurança.`,
-          },
-          {
-            from: "other",
-            html: `Para liberar, preencha <span class="suspect" data-suspect="dados">número completo + CVV</span> no link abaixo.`,
-          },
-          {
-            from: "other",
-            html: `<span class="suspect" data-suspect="link-cartao">cartoes-reativar.com</span>`,
-          },
-        ],
+  },
+  {
+    id: "email-safe-recuperacao",
+    channel: "E-mail",
+    isPhishing: false,
+    title: "Recuperação de Senha",
+    email: {
+      subject: "Redefinição de senha solicitada",
+      sender: {
+        name: "GitHub",
+        email: "noreply@github.com",
       },
-      suspiciousElements: [
-        {
-          id: "bloqueio",
-          label: "Bloqueio não confirmado",
-          explanation: "Bloqueios são informados pelo app e por SMS oficial.",
-        },
-        {
-          id: "dados",
-          label: "Pedido de dados completos",
-          explanation: "Nenhum banco pede CVV por chat.",
-        },
-        {
-          id: "link-cartao",
-          label: "Link externo",
-          explanation: "Desbloqueio é feito no app ou telefone oficial.",
-        },
-      ],
-      feedback: {
-        phishSummary: "Golpe tenta roubar dados do cartão via link.",
-        tips: [
-          "Use apenas canais oficiais para desbloquear cartões.",
-          "Nunca informe CVV ou senha em formulários.",
-        ],
-      },
+      avatarText: "GH",
+      avatarColor: "#24292e",
+      time: "14:20",
+      meta: "Segurança",
+      tags: ["Conta"],
+      bodyHtml: `
+        <p>Olá,</p>
+        <p>Recebemos uma solicitação para redefinir a senha da sua conta GitHub.</p>
+        <div style="background: rgba(36,41,46,0.3); border-left: 4px solid #24292e; padding: 18px; margin: 20px 0; border-radius: 4px;">
+          <p style="margin: 0 0 10px 0;"><strong>O que fazer agora?</strong></p>
+          <p style="margin: 0;">Se foi você quem solicitou a redefinição de senha, clique no link abaixo para continuar.</p>
+          <p style="margin: 10px 0 0 0; font-size: 0.9rem; color: #94a3b8;"><strong>⚠️ Importante:</strong> Este link expira em <strong>1 hora</strong> por motivos de segurança.</p>
+        </div>
+        <p><strong>Não foi você?</strong></p>
+        <p>Se você não solicitou a redefinição de senha, pode ignorar este e-mail com segurança. Sua senha não será alterada.</p>
+        <div style="background: rgba(255,255,255,0.05); padding: 15px; margin: 20px 0; border-radius: 4px; border: 1px solid rgba(255,255,255,0.1);">
+          <p style="margin: 0; font-size: 0.9rem;"><strong>🔒 Dica de segurança:</strong> Nunca compartilhe sua senha com ninguém. O GitHub nunca solicitará sua senha por e-mail.</p>
+        </div>
+        <hr style="border: none; border-top: 1px solid rgba(255,255,255,0.1); margin: 25px 0;">
+        <p style="margin: 0; font-size: 0.85rem; color: #94a3b8;">GitHub, Inc.<br>Este é um e-mail automático de segurança. Por favor, não responda.<br>Se você tiver dúvidas, entre em contato através do nosso <a href="#" style="color: #8ab4f8; text-decoration: underline;">suporte</a>.</p>
+      `,
+      attachments: ["Guia_Seguranca_Conta.pdf"],
     },
-    {
-      id: "wa-emprestimo-preaprovado",
-      channel: "WhatsApp",
-      isPhishing: true,
-      title: "Empréstimo pré-aprovado",
-      whatsapp: {
-        contact: "Financeira Premium",
-        status: "online",
-        time: "14:45",
-        avatar: { text: "FP", color: "#a855f7" },
-        tags: ["Oferta", "Crédito"],
-        messages: [
-          {
-            from: "other",
-            html: `Você foi selecionado para <span class="suspect" data-suspect="taxa">empréstimo com juros de 0,59%</span>.`,
-          },
-          {
-            from: "other",
-            html: `Antecipe <span class="suspect" data-suspect="antecipacao">R$ 199 de taxa</span> para liberar o depósito hoje.`,
-          },
-        ],
+    suspiciousElements: [],
+    falsePositives: [
+      {
+        id: "email-safe-recuperacao-attachment-0",
+        label: "Guia de segurança",
+        explanation: "E-mails de recuperação de senha podem incluir guias de segurança em PDF. Este é um anexo legítimo quando vem do remetente oficial (@github.com).",
       },
-      suspiciousElements: [
-        {
-          id: "taxa",
-          label: "Taxa irreal",
-          explanation: "Ofertas milagrosas são iscas comuns.",
-        },
-        {
-          id: "antecipacao",
-          label: "Antecipação obrigatória",
-          explanation: "Nenhum banco exige pagamento antecipado para liberar empréstimo.",
-        },
-      ],
-      feedback: {
-        phishSummary: "Promessa de crédito barato com taxa antecipada.",
-        tips: [
-          "Pesquise CNPJ e reputação antes de contratar crédito.",
-          "Desconfie de pagamentos antecipados.",
-        ],
-      },
+    ],
+    feedback: {
+      safeSummary: "E-mail legítimo de recuperação. Remetente oficial (@github.com) e não cria urgência falsa.",
+      tips: ["E-mails de recuperação reais sempre dão a opção de ignorar se não foi você."],
     },
-    {
-      id: "wa-premio-sorteio",
-      channel: "WhatsApp",
-      isPhishing: true,
-      title: "Prêmio de sorteio",
-      whatsapp: {
-        contact: "Promoções MegaStore",
-        status: "online",
-        time: "16:08",
-        avatar: { text: "PM", color: "#f97316" },
-        tags: ["Promoção"],
-        messages: [
-          {
-            from: "other",
-            html: `Parabéns! Você ganhou <span class="suspect" data-suspect="premio">um iPhone 15 no sorteio PIX</span>.`,
-          },
-          {
-            from: "other",
-            html: `Pague <span class="suspect" data-suspect="taxa-premio">taxa de liberação R$ 89</span> via PIX chave premios@megastore.vip.`,
-          },
-        ],
-      },
-      suspiciousElements: [
-        {
-          id: "premio",
-          label: "Sorteio inexistente",
-          explanation: "Golpes usam marcas famosas sem autorização.",
-        },
-        {
-          id: "taxa-premio",
-          label: "Taxa para receber prêmio",
-          explanation: "Prêmios reais não exigem pagamentos.",
-        },
-      ],
-      feedback: {
-        phishSummary: "Prêmio falso exige taxa via PIX.",
-        tips: [
-          "Confirme promoções nos canais oficiais da marca.",
-          "Nunca pague para resgatar prêmios.",
-        ],
-      },
-    },
-    {
-      id: "wa-cupom-desconto",
-      channel: "WhatsApp",
-      isPhishing: true,
-      title: "Cupom de desconto",
-      whatsapp: {
-        contact: "Clube Descontos",
-        status: "online",
-        time: "18:12",
-        avatar: { text: "CD", color: "#fb7185" },
-        tags: ["Promoção"],
-        messages: [
-          {
-            from: "other",
-            html: `Liberamos <span class="suspect" data-suspect="cupom">cupom exclusivo de 80%</span> para compras hoje.`,
-          },
-          {
-            from: "other",
-            html: `Acesse <span class="suspect" data-suspect="link-cupom">loja-premium.store/cupons</span> e preencha seus dados e senha.`,
-          },
-        ],
-      },
-      suspiciousElements: [
-        {
-          id: "cupom",
-          label: "Desconto exagerado",
-          explanation: "Golpes prometem benefícios irreais.",
-        },
-        {
-          id: "link-cupom",
-          label: "Site genérico",
-          explanation: "Cupons legítimos ficam nos sites oficiais das lojas.",
-        },
-      ],
-      feedback: {
-        phishSummary: "Desconto irreal direciona para coleta de dados.",
-        tips: [
-          "Verifique se o link pertence à loja verdadeira.",
-          "Não informe senhas em promoções recebidas por mensagem.",
-        ],
-      },
-    },
-    {
-      id: "wa-conta-luz",
-      channel: "WhatsApp",
-      isPhishing: true,
-      title: "Conta de luz atrasada",
-      whatsapp: {
-        contact: "Suporte Energia",
-        status: "online",
-        time: "08:55",
-        avatar: { text: "SE", color: "#38bdf8" },
-        tags: ["Serviço público"],
-        messages: [
-          {
-            from: "other",
-            html: `Consta <span class="suspect" data-suspect="atraso">conta atrasada</span> e o corte ocorrerá hoje.`,
-          },
-          {
-            from: "other",
-            html: `Para evitar, pague com <span class="suspect" data-suspect="boleto">boleto com 40% de desconto</span> via link curto.`,
-          },
-        ],
-      },
-      suspiciousElements: [
-        {
-          id: "atraso",
-          label: "Atraso não confirmado",
-          explanation: "Companhias enviam avisos pelos canais oficiais e carta registrada.",
-        },
-        {
-          id: "boleto",
-          label: "Desconto fora do comum",
-          explanation: "Descontos grandes em contas atrasadas indicam fraude.",
-        },
-      ],
-      feedback: {
-        phishSummary: "Golpe usa ameaça de corte para forçar pagamento.",
-        tips: [
-          "Consulte débitos no site ou aplicativo da concessionária.",
-          "Evite links encurtados para emitir boletos.",
-        ],
-      },
-    },
-    {
-      id: "wa-multa-transito",
-      channel: "WhatsApp",
-      isPhishing: true,
-      title: "Multa de trânsito",
-      whatsapp: {
-        contact: "Detran Notificações",
-        status: "online",
-        time: "10:32",
-        avatar: { text: "DT", color: "#facc15" },
-        tags: ["Serviço público"],
-        messages: [
-          {
-            from: "other",
-            html: `Você possui <span class="suspect" data-suspect="multa">multa registrada</span> com 70% de desconto se pagar agora.`,
-          },
-          {
-            from: "other",
-            html: `Baixe o boleto via <span class="suspect" data-suspect="link-detran">detran-servicos.info</span>.`,
-          },
-        ],
-      },
-      suspiciousElements: [
-        {
-          id: "multa",
-          label: "Multa não identificada",
-          explanation: "Notificações oficiais chegam por correspondência ou app gov.br.",
-        },
-        {
-          id: "link-detran",
-          label: "Domínio não oficial",
-          explanation: "Sites do governo terminam em .gov.br.",
-        },
-      ],
-      feedback: {
-        phishSummary: "Falsa multa oferece desconto para captar dados.",
-        tips: [
-          "Use apenas portais oficiais para consultar multas.",
-          "Confirme a procedência do domínio.",
-        ],
-      },
-    },
-    {
-      id: "wa-instagram-hack",
-      channel: "WhatsApp",
-      isPhishing: true,
-      title: "Conta do Instagram hackeada",
-      whatsapp: {
-        contact: "Equipe Meta",
-        status: "online",
-        time: "22:03",
-        avatar: { text: "IG", color: "#fb7185" },
-        tags: ["Redes sociais"],
-        messages: [
-          {
-            from: "other",
-            html: `Detectamos <span class="suspect" data-suspect="alerta">acesso suspeito em sua conta Instagram</span>.`,
-          },
-          {
-            from: "other",
-            html: `Reative em <span class="suspect" data-suspect="link-ig">meta-recuperar.com</span> e informe o código enviado por SMS.`,
-          },
-        ],
-      },
-      suspiciousElements: [
-        {
-          id: "alerta",
-          label: "Contato fora do app",
-          explanation: "Instagram envia alertas pelo próprio app ou e-mail oficial.",
-        },
-        {
-          id: "link-ig",
-          label: "Domínio falso",
-          explanation: "Sites oficiais usam facebook.com ou instagram.com.",
-        },
-      ],
-      feedback: {
-        phishSummary: "Golpe tenta capturar códigos de autenticação da rede social.",
-        tips: [
-          "Acesse config > Segurança para revisar logins.",
-          "Jamais compartilhe códigos recebidos.",
-        ],
-      },
-    },
-    {
-      id: "wa-streaming-problema",
-      channel: "WhatsApp",
-      isPhishing: true,
-      title: "Problema na assinatura de streaming",
-      whatsapp: {
-        contact: "Netflix Pagamentos",
-        status: "online",
-        time: "13:20",
-        avatar: { text: "NF", color: "#ef4444" },
-        tags: ["Serviços", "Streaming"],
-        messages: [
-          {
-            from: "other",
-            html: `Seu pagamento está <span class="suspect" data-suspect="atraso-stream">em atraso</span> e a conta será cancelada hoje.`,
-          },
-          {
-            from: "other",
-            html: `Atualize o cartão em <span class="suspect" data-suspect="link-stream">netflix-suporte-pay.com</span>.`,
-          },
-        ],
-      },
-      suspiciousElements: [
-        {
-          id: "atraso-stream",
-          label: "Atraso inesperado",
-          explanation: "Netflix comunica via e-mail oficial, não pelo WhatsApp.",
-        },
-        {
-          id: "link-stream",
-          label: "Domínio enganoso",
-          explanation: "Endereços legítimos terminam em netflix.com.",
-        },
-      ],
-      feedback: {
-        phishSummary: "Notificação falsa direciona para coletar dados do cartão.",
-        tips: [
-          "Gerencie assinaturas direto no app oficial.",
-          "Confira o remetente do e-mail antes de clicar.",
-        ],
-      },
-    },
-    {
-      id: "wa-vaga-emprego",
-      channel: "WhatsApp",
-      isPhishing: true,
-      title: "Vaga de emprego milagrosa",
-      whatsapp: {
-        contact: "RH Oportunidades",
-        status: "online",
-        time: "08:05",
-        avatar: { text: "RH", color: "#10b981" },
-        tags: ["Emprego"],
-        messages: [
-          {
-            from: "other",
-            html: `Estamos contratando sem entrevista para <span class="suspect" data-suspect="vaga">assistente remoto R$ 4.500</span>.`,
-          },
-          {
-            from: "other",
-            html: `Para garantir a vaga, pague <span class="suspect" data-suspect="taxa-vaga">R$ 79 do kit treinamento</span>.`,
-          },
-        ],
-      },
-      suspiciousElements: [
-        {
-          id: "vaga",
-          label: "Salário acima do mercado",
-          explanation: "Processos sérios têm etapas e entrevistas.",
-        },
-        {
-          id: "taxa-vaga",
-          label: "Cobrança para trabalhar",
-          explanation: "Empresas idôneas não cobram taxa de contratação.",
-        },
-      ],
-      feedback: {
-        phishSummary: "Oferta irreal exige pagamento para reservar vaga.",
-        tips: [
-          "Pesquise a empresa e confirme o processo seletivo.",
-          "Evite pagar para participar de vagas.",
-        ],
-      },
-    },
-    {
-      id: "wa-trabalho-casa",
-      channel: "WhatsApp",
-      isPhishing: true,
-      title: "Trabalho em casa",
-      whatsapp: {
-        contact: "Coordenador Home Office",
-        status: "online",
-        time: "15:37",
-        avatar: { text: "HO", color: "#38bdf8" },
-        tags: ["Emprego"],
-        messages: [
-          {
-            from: "other",
-            html: `Ganhe até <span class="suspect" data-suspect="ganhos">R$ 800 por dia</span> realizando avaliações simples.`,
-          },
-          {
-            from: "other",
-            html: `Invista apenas <span class="suspect" data-suspect="investimento">R$ 150</span> para liberar a plataforma.`,
-          },
-        ],
-      },
-      suspiciousElements: [
-        {
-          id: "ganhos",
-          label: "Promessa de lucro fácil",
-          explanation: "Ofertas legítimas não prometem ganhos fixos irreais.",
-        },
-        {
-          id: "investimento",
-          label: "Investimento obrigatório",
-          explanation: "Golpistas usam 'taxa de adesão' para arrecadar.",
-        },
-      ],
-      feedback: {
-        phishSummary: "Trabalho falso exige investimento inicial.",
-        tips: [
-          "Desconfie de ganhos automáticos sem contrato.",
-          "Busque vagas em portais reconhecidos.",
-        ],
-      },
-    },
-    {
-      id: "wa-resultado-exame",
-      channel: "WhatsApp",
-      isPhishing: true,
-      title: "Resultado de exame",
-      whatsapp: {
-        contact: "Laboratório Diagnus",
-        status: "online",
-        time: "06:55",
-        avatar: { text: "LD", color: "#64748b" },
-        tags: ["Saúde"],
-        messages: [
-          {
-            from: "other",
-            html: `Seu laudo está <span class="suspect" data-suspect="laudo">com alteração urgente</span>.`,
-          },
-          {
-            from: "other",
-            html: `Acesse <span class="suspect" data-suspect="link-laudo">diagnus-saude.info</span> e informe dados do plano.`,
-          },
-        ],
-      },
-      suspiciousElements: [
-        {
-          id: "laudo",
-          label: "Alerta médico genérico",
-          explanation: "Laboratórios não detalham resultados sensíveis via WhatsApp.",
-        },
-        {
-          id: "link-laudo",
-          label: "Site desconhecido",
-          explanation: "Resultados ficam no portal oficial do laboratório.",
-        },
-      ],
-      feedback: {
-        phishSummary: "Golpe usa medo com exames para roubar dados do plano.",
-        tips: [
-          "Confirme com o laboratório pelo telefone oficial.",
-          "Acesse resultados apenas pelo portal autenticado.",
-        ],
-      },
-    },
-    {
-      id: "wa-plano-saude",
-      channel: "WhatsApp",
-      isPhishing: true,
-      title: "Renovação de plano de saúde",
-      whatsapp: {
-        contact: "Consultor Vitalis",
-        status: "online",
-        time: "19:18",
-        avatar: { text: "VT", color: "#22d3ee" },
-        tags: ["Saúde"],
-        messages: [
-          {
-            from: "other",
-            html: `Sua renovação vence hoje. Aproveite <span class="suspect" data-suspect="desconto">desconto especial</span>.`,
-          },
-          {
-            from: "other",
-            html: `Preencha <span class="suspect" data-suspect="form-saude">formulário com seus dados pessoais e fotos do documento</span>.`,
-          },
-        ],
-      },
-      suspiciousElements: [
-        {
-          id: "desconto",
-          label: "Prazo falso",
-          explanation: "Planos avisam com antecedência e por e-mail oficial.",
-        },
-        {
-          id: "form-saude",
-          label: "Pedido de documentos sensíveis",
-          explanation: "Renovações ocorrem no portal do plano.",
-        },
-      ],
-      feedback: {
-        phishSummary: "Consultor falso tenta obter documentos de saúde.",
-        tips: [
-          "Confirme vencimentos com a operadora oficial.",
-          "Não envie documentos em formulários não verificados.",
-        ],
-      },
-    },
-    {
-      id: "wa-safe-gerente",
-      channel: "WhatsApp",
-      isPhishing: false,
-      title: "Contato verificado do banco",
-      whatsapp: {
-        contact: "Gerente Lívia (verificado)",
-        status: "online",
-        time: "11:10",
-        avatar: { text: "LV", color: "#34d399" },
-        tags: ["Contato oficial"],
-        messages: [
-          {
-            from: "other",
-            html: `Bom dia! Seu investimento vence amanhã. Conforme falamos por telefone, estou enviando pelo app um documento para assinatura.`,
-          },
-          {
-            from: "other",
-            html: `Nenhum link por aqui, ok? Use apenas o aplicativo oficial para confirmar.`,
-          },
-        ],
-      },
-      suspiciousElements: [],
-      feedback: {
-        safeSummary: "Contato legítimo reforça uso do app oficial e não envia links.",
-        tips: [
-          "Verifique o selo verificado no WhatsApp Business.",
-          "Prefira continuar conversas pelo app do banco.",
-        ],
-      },
-    },
-    {
-      id: "wa-safe-servico",
-      channel: "WhatsApp",
-      isPhishing: false,
-      title: "Serviço contratado",
-      whatsapp: {
-        contact: "Clínica Bem-Estar",
-        status: "online",
-        time: "09:47",
-        avatar: { text: "CB", color: "#a7f3d0" },
-        tags: ["Serviço"],
-        messages: [
-          {
-            from: "other",
-            html: `Olá! Confirmando sua consulta de amanhã às 15h. Qualquer alteração pode ser feita pelo nosso app.`,
-          },
-          {
-            from: "other",
-            html: `Não solicitamos senhas, apenas confirme aqui mesmo se estiver tudo certo.`,
-          },
-        ],
-      },
-      suspiciousElements: [],
-      feedback: {
-        safeSummary: "Mensagem clara, sem links e referente a serviço esperado.",
-        tips: [
-          "Mensagens seguras não pedem códigos ou dados sensíveis.",
-        ],
-      },
-    },
-    {
-      id: "email-bc-notificacao",
-      channel: "E-mail",
-      isPhishing: true,
-      title: "Notificação do Banco Central",
-      email: {
-        subject: "Notificação urgente sobre PIX",
-        subjectHtml:
-          '<span class="suspect" data-suspect="assunto-urgente">[Ação obrigatória] Banco Central - regularize seu PIX</span>',
-        sender: {
-          name: "Banco Central - PIX",
-          email: "pix@bcb-gov-br.com",
-          emailHtml:
-            'pix@<span class="suspect" data-suspect="dominio-falso">bcb-gov-br.com</span>',
-        },
-        avatarText: "BC",
-        avatarColor: "#f97316",
-        time: "07:12",
-        to: "Você",
-        meta: "para mim • Não seguro",
-        tags: ["PIX", "Prioridade"],
-        bodyHtml: `
-          <p>Prezada(o),</p>
-          <p>
-            Identificamos irregularidades em sua chave PIX. Evite o bloqueio definitivo acessando
-            <span class="suspect" data-suspect="link-email">https://pix-bacen.app/regularizar</span>.
-          </p>
-          <p>
-            Faça login com CPF, senha e código do token. Após 1 hora sua chave será desativada.
-          </p>
-        `,
-        attachments: ["Comunicado_PIX.pdf"],
-      },
-      suspiciousElements: [
-        {
-          id: "assunto-urgente",
-          label: "Assunto alarmista",
-          explanation: "Órgãos oficiais não usam linguagem agressiva em massa.",
-        },
-        {
-          id: "dominio-falso",
-          label: "Domínio não oficial",
-          explanation: "Comunicações do BC utilizam bcb.gov.br.",
-        },
-        {
-          id: "link-email",
-          label: "URL incorreta",
-          explanation: "Sempre digite manualmente o site oficial do seu banco.",
-        },
-      ],
-      feedback: {
-        phishSummary: "E-mail falso do Banco Central direciona a site fraudulento.",
-        tips: [
-          "Cheque o domínio completo do remetente.",
-          "Informações do PIX são tratadas com seu banco, não por e-mail externo.",
-        ],
-      },
-    },
-    {
-      id: "email-extrato-irregular",
-      channel: "E-mail",
-      isPhishing: true,
-      title: "Extrato com irregularidades",
-      email: {
-        subject: "Extrato apresenta divergências",
-        sender: {
-          name: "Banco Vectra",
-          email: "alerta@vectra-controle.com",
-          emailHtml:
-            '<span class="suspect" data-suspect="remetente">alerta@vectra-controle.com</span>',
-        },
-        avatarText: "BV",
-        avatarColor: "#64748b",
-        time: "05:40",
-        to: "Cliente",
-        meta: "para você • anexos potencialmente perigosos",
-        tags: ["Conta", "Anexos"],
-        bodyHtml: `
-          <p>Detectamos <span class="suspect" data-suspect="irregularidade">irregularidades no seu extrato</span>.</p>
-          <p>Baixe o anexo e informe seus dados para confirmar. O sistema ficará disponível por 30 minutos.</p>
-        `,
-        attachments: ["Extrato_suspeito.xlsm"],
-      },
-      suspiciousElements: [
-        {
-          id: "remetente",
-          label: "Domínio genérico",
-          explanation: "Bancos usam domínios próprios (.com.br).",
-        },
-        {
-          id: "irregularidade",
-          label: "Problema sem detalhes",
-          explanation: "Irregularidades reais são explicadas pelo gerente.",
-        },
-      ],
-      feedback: {
-        phishSummary: "Golpe usa anexos maliciosos para capturar dados.",
-        tips: [
-          "Não abra anexos inesperados.",
-          "Confirme com o banco antes de baixar arquivos.",
-        ],
-      },
-    },
-    {
-      id: "email-atualizacao-cadastral",
-      channel: "E-mail",
-      isPhishing: true,
-      title: "Atualização cadastral obrigatória",
-      email: {
-        subject: "Atualize seu cadastro em 24h",
-        subjectHtml:
-          'Atualize seu cadastro em <span class="suspect" data-suspect="prazo">menos de 24h</span>',
-        sender: {
-          name: "Central de Relacionamento",
-          email: "cadastro@bancofenix.atualiza.com",
-          emailHtml:
-            'cadastro@<span class="suspect" data-suspect="dominio-atualiza">bancofenix.atualiza.com</span>',
-        },
-        avatarText: "CF",
-        avatarColor: "#fb7185",
-        time: "09:51",
-        to: "Cliente",
-        meta: "para mim",
-        tags: ["Cadastro"],
-        bodyHtml: `
-          <p>Por exigência do BACEN precisamos que atualize seus dados clicando em
-          <span class="suspect" data-suspect="form-dados">https://cadastro-fenix.com/form</span>.</p>
-          <p>Sem a atualização, sua conta será encerrada automaticamente.</p>
-        `,
-      },
-      suspiciousElements: [
-        {
-          id: "prazo",
-          label: "Prazo irreal",
-          explanation: "Atualizações não acontecem com ameaça de encerramento imediato.",
-        },
-        {
-          id: "dominio-atualiza",
-          label: "Domínio encadeado",
-          explanation: "Domínios longos com subdomínios estranhos são suspeitos.",
-        },
-        {
-          id: "form-dados",
-          label: "Formulário externo",
-          explanation: "Dados pessoais são atualizados dentro do app/site oficial.",
-        },
-      ],
-      feedback: {
-        phishSummary: "E-mail exige atualização em site genérico para roubar dados.",
-        tips: [
-          "Nunca informe dados em formulários enviados por e-mail.",
-          "Acesso ao internet banking deve ser digitado manualmente.",
-        ],
-      },
-    },
-    {
-      id: "email-black-friday",
-      channel: "E-mail",
-      isPhishing: true,
-      title: "Black Friday falsa",
-      email: {
-        subject: "BLACK FRIDAY imperdível - TVs 90% OFF",
-        sender: {
-          name: "Loja FastBuy",
-          email: "ofertas@fastbuy-br.store",
-          emailHtml:
-            '<span class="suspect" data-suspect="dominio-fastbuy">ofertas@fastbuy-br.store</span>',
-        },
-        avatarText: "FB",
-        avatarColor: "#facc15",
-        time: "03:15",
-        to: "Você",
-        meta: "classificado como promoção",
-        tags: ["Promoção"],
-        bodyHtml: `
-          <p>Somente hoje TVs de R$ 7.999 por R$ 499.</p>
-          <p>Garanta já clicando em <span class="suspect" data-suspect="link-fastbuy">https://fastbuy-br.store/tv</span> e pague via PIX.</p>
-        `,
-      },
-      suspiciousElements: [
-        {
-          id: "dominio-fastbuy",
-          label: "Loja não oficial",
-          explanation: "Domínios .store desconhecidos são usados em golpes.",
-        },
-        {
-          id: "link-fastbuy",
-          label: "Preço absurdo",
-          explanation: "Ofertas muito abaixo do mercado são iscas.",
-        },
-      ],
-      feedback: {
-        phishSummary: "Promoção falsa tenta capturar pagamentos PIX.",
-        tips: [
-          "Pesquise CNPJ e reputação antes de comprar.",
-          "Compare preços em sites confiáveis.",
-        ],
-      },
-    },
-    {
-      id: "email-programa-fidelidade",
-      channel: "E-mail",
-      isPhishing: true,
-      title: "Programa de fidelidade",
-      email: {
-        subject: "Resgate urgente dos seus pontos",
-        sender: {
-          name: "Clube Premia",
-          email: "noreply@clube-premia.vip",
-          emailHtml:
-            '<span class="suspect" data-suspect="email-premia">noreply@clube-premia.vip</span>',
-        },
-        avatarText: "CP",
-        avatarColor: "#c084fc",
-        time: "13:10",
-        to: "Você",
-        meta: "para mim",
-        tags: ["Fidelidade"],
-        bodyHtml: `
-          <p>Olá! Você possui 45.000 pontos prestes a expirar hoje.</p>
-          <p>Resgate agora em <span class="suspect" data-suspect="link-premia">https://clube-premia.vip/resgatar</span> informando CPF, senha e token.</p>
-        `,
-      },
-      suspiciousElements: [
-        {
-          id: "email-premia",
-          label: "Domínio estranho",
-          explanation: "Programas oficiais usam domínios corporativos conhecidos.",
-        },
-        {
-          id: "link-premia",
-          label: "Pedido de senha/token",
-          explanation: "Resgates legítimos nunca solicitam token por e-mail.",
-        },
-      ],
-      feedback: {
-        phishSummary: "Golpe de fidelidade tenta roubar credenciais.",
-        tips: [
-          "Acesse o programa digitando o site manualmente.",
-          "Não informe token fora do app.",
-        ],
-      },
-    },
-    // {
-    //   id: "email-restituicao-ir",
-    //   channel: "E-mail",
-    //   isPhishing: true,
-    //   title: "Restituição do IR falsa",
-    //   email: {
-    //     subject: "Restituição disponível para saque",
-    //     sender: {
-    //       name: "Receita Federal",
-    //       email: "receita@gov-servicos.com",
-    //       emailHtml:
-    //         'receita@<span class="suspect" data-suspect="dominio-ir">gov-servicos.com</span>',
-    //     },
-    //     avatarText: "RF",
-    //     avatarColor: "#0ea5e9",
-    //     time: "06:30",
-    //     to: "Contribuinte",
-    //     meta: "para mim • Não verificado",
-    //     tags: ["IRPF"],
-    //     bodyHtml: `
-    //       <p>Verificamos saldo de restituição pendente.</p>
-    //       <p>
-    //         Informe seus dados bancários e clique em
-    //         <span class="suspect" data-suspect="link-ir">https://receitafederal-ir.com/liberar</span>
-    //         para receber hoje.
-    //       </p>
-    //     `,
-    //   },
-    //   suspiciousElements: [
-    //     {
-    //       id: "dominio-ir",
-    //       label: "Domínio não gov.br",
-    //       explanation: "Receita usa exclusivamente domínios *.gov.br.",
-    //     },
-    //     {
-    //       id: "link-ir",
-    //       label: "Site falso",
-    //       explanation: "Restituição é acompanhada no portal e-CAC.",
-    //     },
-    //   ],
-    //   feedback: {
-    //     phishSummary: "Mensagem se passa pela Receita e pede dados bancários.",
-    //     tips: [
-    //       "Confira sempre o final do domínio (.gov.br).",
-    //       "Use o app oficial Meu Imposto de Renda.",
-    //     ],
-    //   },
-    // },
-    // {
-    //   id: "email-beneficio-social",
-    //   channel: "E-mail",
-    //   isPhishing: true,
-    //   title: "Benefício social falso",
-    //   email: {
-    //     subject: "Novo auxílio disponível",
-    //     sender: {
-    //       name: "Ministério da Cidadania",
-    //       email: "programas@cidadao-beneficio.com",
-    //       emailHtml:
-    //         '<span class="suspect" data-suspect="email-beneficio">programas@cidadao-beneficio.com</span>',
-    //     },
-    //     avatarText: "MC",
-    //     avatarColor: "#16a34a",
-    //     time: "11:44",
-    //     to: "Família",
-    //     meta: "para mim",
-    //     tags: ["Benefício"],
-    //     bodyHtml: `
-    //       <p>Cadastre-se no novo benefício social antecipado.</p>
-    //       <p>Complete o formulário <span class="suspect" data-suspect="form-beneficio">beneficio-gov.com/formulario</span> e pague a taxa de R$ 18.</p>
-    //     `,
-    //   },
-    //   suspiciousElements: [
-    //     {
-    //       id: "email-beneficio",
-    //       label: "E-mail fora do domínio gov.br",
-    //       explanation: "Programas oficiais usam gov.br.",
-    //     },
-    //     {
-    //       id: "form-beneficio",
-    //       label: "Formulário pago",
-    //       explanation: "Auxílios reais não cobram taxa de cadastro.",
-    //     },
-    //   ],
-    //   feedback: {
-    //     phishSummary: "Golpe promete benefício social com taxa antecipada.",
-    //     tips: [
-    //       "Consulte o Portal gov.br para novos programas.",
-    //       "Benefícios nunca cobram taxa para inscrição.",
-    //     ],
-    //   },
-    // },
-    // {
-    //   id: "email-atividade-suspeita",
-    //   channel: "E-mail",
-    //   isPhishing: true,
-    //   title: "Atividade suspeita Google",
-    //   email: {
-    //     subject: "Alerta: login não reconhecido",
-    //     sender: {
-    //       name: "Google",
-    //       email: "no-reply@google-seguranca.com",
-    //       emailHtml:
-    //         'no-reply@<span class="suspect" data-suspect="dominio-google">google-seguranca.com</span>',
-    //     },
-    //     avatarText: "G",
-    //     avatarColor: "#f87171",
-    //     time: "00:20",
-    //     to: "você",
-    //     meta: "para mim",
-    //     tags: ["Segurança"],
-    //     bodyHtml: `
-    //       <p>Detectamos login desconhecido. Verifique imediatamente.</p>
-    //       <p>Clique em <span class="suspect" data-suspect="link-google">https://minha-conta-google.com/revisar</span> e informe senha + código.</p>
-    //     `,
-    //   },
-    //   suspiciousElements: [
-    //     {
-    //       id: "dominio-google",
-    //       label: "Domínio parecido",
-    //       explanation: "Alertas oficiais vêm de google.com.",
-    //     },
-    //     {
-    //       id: "link-google",
-    //       label: "URL falsa",
-    //       explanation: "Nunca digite senha em links desconhecidos.",
-    //     },
-    //   ],
-    //   feedback: {
-    //     phishSummary: "E-mail copia layout do Google para roubar credenciais.",
-    //     tips: [
-    //       "Digite account.google.com manualmente.",
-    //       "Ative autenticação em duas etapas.",
-    //     ],
-    //   },
-    // },
-    // {
-    //   id: "email-armazenamento-cheio",
-    //   channel: "E-mail",
-    //   isPhishing: true,
-    //   title: "Armazenamento cheio",
-    //   email: {
-    //     subject: "Seu Google Drive está cheio",
-    //     sender: {
-    //       name: "Google Storage",
-    //       email: "storage@google-drive-support.com",
-    //       emailHtml:
-    //         '<span class="suspect" data-suspect="drive-remetente">storage@google-drive-support.com</span>',
-    //     },
-    //     avatarText: "GD",
-    //     avatarColor: "#0ea5e9",
-    //     time: "04:21",
-    //     to: "você",
-    //     meta: "para mim",
-    //     tags: ["Cloud"],
-    //     bodyHtml: `
-    //       <p>Sua conta excedeu o limite e será bloqueada.</p>
-    //       <p>Amplie agora clicando em <span class="suspect" data-suspect="plano-falso">https://google-drive-support.com/upgrade</span> e informe cartão.</p>
-    //     `,
-    //   },
-    //   suspiciousElements: [
-    //     {
-    //       id: "drive-remetente",
-    //       label: "Remetente não oficial",
-    //       explanation: "Domínios oficiais terminam em google.com.",
-    //     },
-    //     {
-    //       id: "plano-falso",
-    //       label: "Site para roubo de cartão",
-    //       explanation: "Pagamentos de armazenamento ocorrem no painel oficial.",
-    //     },
-    //   ],
-    //   feedback: {
-    //     phishSummary: "Falso aviso de armazenamento para capturar dados do cartão.",
-    //     tips: [
-    //       "Verifique espaço em drive.google.com/settings/storage.",
-    //       "Nunca informe cartão fora da loja oficial.",
-    //     ],
-    //   },
-    // },
-    // {
-    //   id: "email-processo-seletivo",
-    //   channel: "E-mail",
-    //   isPhishing: true,
-    //   title: "Processo seletivo falso",
-    //   email: {
-    //     subject: "Processo seletivo XPTO - teste online",
-    //     sender: {
-    //       name: "XPTO RH",
-    //       email: "recrutamento@xpto-carreiras.co",
-    //       emailHtml:
-    //         '<span class="suspect" data-suspect="email-rh">recrutamento@xpto-carreiras.co</span>',
-    //     },
-    //     avatarText: "XR",
-    //     avatarColor: "#8b5cf6",
-    //     time: "21:55",
-    //     to: "Candidato",
-    //     meta: "para mim",
-    //     tags: ["Emprego"],
-    //     bodyHtml: `
-    //       <p>Próxima etapa liberada. Realize o teste e anexe RG + comprovante no link abaixo.</p>
-    //       <p><span class="suspect" data-suspect="link-rh">https://xpto-carreiras.co/etapa-final</span></p>
-    //     `,
-    //   },
-    //   suspiciousElements: [
-    //     {
-    //       id: "email-rh",
-    //       label: "Domínio duvidoso",
-    //       explanation: "Empresas consolidadas usam domínios oficiais (.com.br).",
-    //     },
-    //     {
-    //       id: "link-rh",
-    //       label: "Upload suspeito",
-    //       explanation: "Formulários externos podem roubar documentos.",
-    //     },
-    //   ],
-    //   feedback: {
-    //     phishSummary: "Processo seletivo falsificado coleta documentos.",
-    //     tips: [
-    //       "Confirme com o RH pelos canais da empresa.",
-    //       "Envie documentos apenas via portal oficial.",
-    //     ],
-    //   },
-    // },
-    // {
-    //   id: "email-safe-comprovante",
-    //   channel: "E-mail",
-    //   isPhishing: false,
-    //   title: "Comprovante real",
-    //   email: {
-    //     subject: "Comprovante de PIX enviado",
-    //     sender: {
-    //       name: "Banco Lunar",
-    //       email: "comprovantes@bancolunar.com.br",
-    //     },
-    //     avatarText: "BL",
-    //     avatarColor: "#38bdf8",
-    //     time: "09:21",
-    //     to: "João",
-    //     meta: "para mim • via TLS",
-    //     tags: ["PIX"],
-    //     bodyHtml: `
-    //       <p>Olá João,</p>
-    //       <p>Segue comprovante da transferência realizada hoje às 09h17 para sua chave celular.</p>
-    //       <p>Qualquer dúvida fale com sua gerente pelo app.</p>
-    //     `,
-    //     attachments: ["comprovante-0917.pdf"],
-    //   },
-    //   suspiciousElements: [],
-    //   feedback: {
-    //     safeSummary: "E-mail simples, domínio oficial e sem links.",
-    //     tips: [
-    //       "Verifique se está esperando o comprovante.",
-    //       "Prefira abrir anexos em dispositivos confiáveis.",
-    //     ],
-    //   },
-    // },
-    // {
-    //   id: "email-safe-streaming",
-    //   channel: "E-mail",
-    //   isPhishing: false,
-    //   title: "Aviso legítimo de streaming",
-    //   email: {
-    //     subject: "Netflix • Confirmamos seu pagamento",
-    //     sender: {
-    //       name: "Netflix",
-    //       email: "info@mailer.netflix.com",
-    //     },
-    //     avatarText: "N",
-    //     avatarColor: "#ef4444",
-    //     time: "12:00",
-    //     to: "Você",
-    //     meta: "para mim",
-    //     tags: ["Streaming"],
-    //     bodyHtml: `
-    //       <p>Olá, recebemos o pagamento da sua assinatura. Nenhuma ação necessária.</p>
-    //       <p>Gerencie sua conta acessando netflix.com/account.</p>
-    //     `,
-    //   },
-    //   suspiciousElements: [],
-    //   feedback: {
-    //     safeSummary: "Mensagem sem pedidos de dados e com domínio legítimo.",
-    //     tips: [
-    //       "Observe que o link leva ao domínio oficial digitado no corpo.",
-    //     ],
-    //   },
-    // },
-    // {
-    //   id: "email-safe-comunicado",
-    //   channel: "E-mail",
-    //   isPhishing: false,
-    //   title: "Comunicado oficial do banco",
-    //   email: {
-    //     subject: "Atualização de tarifas 2025",
-    //     sender: {
-    //       name: "Banco Horizonte",
-    //       email: "comunicacao@bancohorizonte.com.br",
-    //     },
-    //     avatarText: "BH",
-    //     avatarColor: "#0ea5e9",
-    //     time: "15:00",
-    //     to: "Cliente",
-    //     meta: "para mim",
-    //     tags: ["Comunicado"],
-    //     bodyHtml: `
-    //       <p>Prezado cliente,</p>
-    //       <p>Divulgamos o novo quadro de tarifas disponível no aplicativo. Nenhuma ação é necessária.</p>
-    //       <p>Use o app Banco Horizonte para mais detalhes.</p>
-    //     `,
-    //     attachments: ["tarifas-2025.pdf"],
-    //   },
-    //   suspiciousElements: [],
-    //   feedback: {
-    //     safeSummary: "Comunicado informativo, sem links externos ou urgência.",
-    //     tips: [
-    //       "Mensagens oficiais direcionam para o app próprio.",
-    //     ],
-    //   },
-    // },
+  },
 ];
+
+// Expose to window for global access
+window.messages = messages;

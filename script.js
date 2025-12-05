@@ -1,10 +1,6 @@
-import { messages } from "./data/messages.js";
-import { SoundFX, toggleMusic } from "./sounds.js"; // <--- IMPORT THIS
+// messages and SoundFX are loaded via script tags in HTML
 
-// Expose these to the window so HTML onmouseenter and onclick work
-window.SoundFX = SoundFX; 
-window.toggleMusic = toggleMusic;
-
+// DOM elements
 const scoreEl = document.getElementById("score");
 const livesEl = document.getElementById("lives");
 const livesCountEl = document.getElementById("lives-count");
@@ -36,14 +32,17 @@ const tutorialOverlay = document.getElementById("tutorial-overlay");
 const tutorialStartBtn = document.getElementById("tutorial-start");
 const roundProgressEl = document.getElementById("round-progress");
 
+// Game state
 let score = 0;
 let lives = 5;
 let timerId;
 let timeLeft = 30;
+let timerDuration = 30; 
 let phase = "classification";
 let currentMessage = null;
 let foundSuspects = new Set();
-let gameState = "active"; // active | lost | won
+let clickedFalsePositives = new Set();
+let gameState = "active"; 
 let remainingMessages = [];
 let sessionStats;
 let sessionEnded = false;
@@ -98,27 +97,6 @@ function saveHistory() {
   }
 }
 
-function renderHistory() {
-  if (!historyData.length) {
-    historyListEl.innerHTML =
-      '<li class="empty">Nenhuma partida registrada ainda.</li>';
-    return;
-  }
-
-  historyListEl.innerHTML = historyData
-    .map(
-      (entry) => `
-      <li>
-        <div class="meta">
-          <strong>${entry.score} pts</strong>
-          <small>${formatDate(entry.date)} • ${entry.outcome === "won" ? "Concluiu" : "Perdeu"}</small>
-        </div>
-        <span>${entry.accuracy}%</span>
-      </li>`
-    )
-    .join("");
-}
-
 function formatDate(isoString) {
   const date = new Date(isoString);
   return date.toLocaleString("pt-BR", {
@@ -129,9 +107,172 @@ function formatDate(isoString) {
   });
 }
 
+function getBestScore() {
+  if (!historyData.length) return 0;
+  return Math.max(...historyData.map(entry => entry.score));
+}
+
+function getBestAccuracy() {
+  if (!historyData.length) return 0;
+  return Math.max(...historyData.map(entry => entry.accuracy));
+}
+
+function calculateTrend(currentIndex) {
+  if (currentIndex >= historyData.length - 1 || historyData.length < 2) {
+    return null;
+  }
+  const current = historyData[currentIndex];
+  const previous = historyData[currentIndex + 1];
+  const scoreDiff = current.score - previous.score;
+  const percentDiff = previous.score !== 0 ? (scoreDiff / Math.abs(previous.score)) * 100 : 0;
+  
+  if (Math.abs(percentDiff) < 5) {
+    return { direction: "neutral", value: 0 };
+  } else if (scoreDiff > 0) {
+    return { direction: "up", value: scoreDiff };
+  } else {
+    return { direction: "down", value: Math.abs(scoreDiff) };
+  }
+}
+
+function getStreak() {
+  if (!historyData.length) return { wins: 0, type: "none" };
+  
+  let wins = 0;
+  let losses = 0;
+  
+  for (let i = 0; i < historyData.length; i++) {
+    if (historyData[i].outcome === "won") {
+      wins++;
+    } else {
+      break;
+    }
+  }
+  
+  for (let i = 0; i < historyData.length; i++) {
+    if (historyData[i].outcome === "lost") {
+      losses++;
+    } else {
+      break;
+    }
+  }
+  
+  if (wins > 0) {
+    return { wins, type: "win" };
+  } else if (losses > 0) {
+    return { wins: losses, type: "loss" };
+  } else {
+    return { wins: 0, type: "none" };
+  }
+}
+
+function renderHistory() {
+  const summaryEl = document.getElementById("leaderboard-summary");
+  
+  if (!historyData.length) {
+    if (summaryEl) summaryEl.innerHTML = "";
+    historyListEl.innerHTML =
+      '<li class="empty">Nenhuma partida registrada ainda.</li>';
+    return;
+  }
+
+  const bestScore = getBestScore();
+  const bestAccuracy = getBestAccuracy();
+  const streak = getStreak();
+  
+  const streakText = streak.type === "win" 
+    ? `${streak.wins} vitória${streak.wins !== 1 ? 's' : ''}`
+    : streak.type === "loss"
+    ? `${streak.wins} derrota${streak.wins !== 1 ? 's' : ''}`
+    : "Sem sequência";
+  
+  const streakClass = streak.type === "win" ? "positive" : streak.type === "loss" ? "negative" : "neutral";
+  
+  if (summaryEl) {
+    summaryEl.innerHTML = `
+      <div class="summary-grid">
+        <div class="summary-card best-score">
+          <div class="summary-label">MELHOR PONTUAÇÃO</div>
+          <div class="summary-value">${bestScore}</div>
+          <div class="summary-icon">🏆</div>
+        </div>
+        <div class="summary-card best-accuracy">
+          <div class="summary-label">MELHOR PRECISÃO</div>
+          <div class="summary-value">${bestAccuracy}%</div>
+          <div class="summary-icon">🎯</div>
+        </div>
+        <div class="summary-card streak ${streakClass}">
+          <div class="summary-label">SEQUÊNCIA</div>
+          <div class="summary-value">${streakText}</div>
+          <div class="summary-icon">${streak.type === "win" ? "🔥" : streak.type === "loss" ? "⚠️" : "—"}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  historyListEl.innerHTML = historyData
+    .map((entry, index) => {
+      const trend = calculateTrend(index);
+      const isBestScore = entry.score === bestScore;
+      const isBestAccuracy = entry.accuracy === bestAccuracy;
+      
+      let trendIcon = "";
+      let trendClass = "";
+      if (trend) {
+        if (trend.direction === "up") {
+          trendIcon = "↑";
+          trendClass = "trend-up";
+        } else if (trend.direction === "down") {
+          trendIcon = "↓";
+          trendClass = "trend-down";
+        } else {
+          trendIcon = "→";
+          trendClass = "trend-neutral";
+        }
+      }
+      
+      const outcomeClass = entry.outcome === "won" ? "outcome-won" : "outcome-lost";
+      const bestBadge = isBestScore ? '<span class="best-badge">MELHOR</span>' : '';
+      
+      return `
+        <li class="leaderboard-card ${outcomeClass} ${isBestScore ? 'is-best-score' : ''} ${isBestAccuracy ? 'is-best-accuracy' : ''}">
+          <div class="card-rank">#${index + 1}</div>
+          <div class="card-main">
+            <div class="card-header">
+              <div class="card-score">
+                <span class="score-value">${entry.score}</span>
+                <span class="score-label">pts</span>
+                ${bestBadge}
+              </div>
+              ${trend ? `<div class="card-trend ${trendClass}">${trendIcon}</div>` : ''}
+            </div>
+            <div class="card-metrics">
+              <div class="metric-item">
+                <span class="metric-label">Precisão</span>
+                <div class="accuracy-bar">
+                  <div class="accuracy-fill" style="width: ${entry.accuracy}%"></div>
+                  <span class="accuracy-value">${entry.accuracy}%</span>
+                </div>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label">Rodadas</span>
+                <span class="metric-value">${entry.rounds}</span>
+              </div>
+            </div>
+            <div class="card-footer">
+              <span class="card-outcome ${outcomeClass}">${entry.outcome === "won" ? "✓ CONCLUÍDO" : "✗ PERDIDO"}</span>
+              <span class="card-date">${formatDate(entry.date)}</span>
+            </div>
+          </div>
+        </li>
+      `;
+    })
+    .join("");
+}
+
 function openEndModal(summary) {
   modalTitleEl.textContent =
-    summary.outcome === "won" ? "Missão concluída!" : "Fim de jogo";
+    summary.outcome === "won" ? "MISSÃO CONCLUÍDA" : "SESSÃO FINALIZADA";
   modalSummaryEl.textContent = `Você fez ${summary.score} pontos com ${summary.lives} vidas restantes em ${summary.rounds} mensagens.`;
   modalStatsEl.innerHTML = `
     <li><span>Precisão</span><strong>${summary.accuracy}%</strong></li>
@@ -175,7 +316,7 @@ function finalizeSession(outcome) {
 
 function renderLives() {
   livesEl.innerHTML = "";
-  const totalBatteries = 5;
+  const totalBatteries = 3;
   const fullBatteries = lives;
   
   if (livesCountEl) {
@@ -206,13 +347,29 @@ function renderLives() {
   }
 }
 
+function resetTimerDisplay() {
+  timerEl.classList.remove("timer-warning");
+  timerEl.style.color = "";
+  timerEl.style.textShadow = "";
+  if (timeLeft > 0) {
+    timerEl.textContent = `${timeLeft}s`;
+  }
+}
+
 function startTimer(duration = 30) {
   clearInterval(timerId);
   timeLeft = duration;
-  timerEl.textContent = `${timeLeft}s`;
+  timerDuration = duration;
+  
+  timerEl.classList.remove("timer-warning");
+  timerEl.style.color = "";
+  timerEl.style.textShadow = "";
+  
+  updateTimerDisplay();
+  
   timerId = setInterval(() => {
     timeLeft -= 1;
-    timerEl.textContent = `${timeLeft}s`;
+    updateTimerDisplay();
 
     if (timeLeft <= 0) {
       clearInterval(timerId);
@@ -221,8 +378,47 @@ function startTimer(duration = 30) {
   }, 1000);
 }
 
+function updateTimerDisplay() {
+  if (timeLeft <= 0) {
+    timerEl.textContent = "ESGOTADO";
+    timerEl.classList.add("timer-warning");
+    timerEl.style.setProperty("color", "#ff0000", "important");
+    timerEl.style.setProperty("text-shadow", "0 0 20px #ff0000", "important");
+    return;
+  }
+  
+  timerEl.textContent = `${timeLeft}s`;
+  
+  const timeRemaining = timeLeft / timerDuration;
+  
+  let r, g, b;
+  
+  if (timeRemaining > 0.5) {
+    const t = (timeRemaining - 0.5) * 2;
+    r = Math.round(0 + (255 - 0) * (1 - t));
+    g = Math.round(243 + (170 - 243) * (1 - t));
+    b = Math.round(255 + (0 - 255) * (1 - t));
+  } else {
+    const t = timeRemaining * 2;
+    r = Math.round(255 + (255 - 255) * (1 - t));
+    g = Math.round(170 + (42 - 170) * (1 - t));
+    b = Math.round(0 + (42 - 0) * (1 - t));
+  }
+  
+  const color = `rgb(${r}, ${g}, ${b})`;
+  timerEl.style.color = color;
+  timerEl.style.textShadow = `0 0 15px ${color}`;
+  
+  if (timeLeft <= 5) {
+    timerEl.classList.add("timer-warning");
+    SoundFX.tick();
+  } else {
+    timerEl.classList.remove("timer-warning");
+  }
+}
+
 function handleTimeOut() {
-  SoundFX.error(); // <--- ERROR SOUND (Time out)
+  SoundFX.error();
   sessionStats.rounds += 1;
   sessionStats.timeouts += 1;
   if (currentMessage?.isPhishing) {
@@ -235,6 +431,7 @@ function handleTimeOut() {
   }, {
     headline: "Tempo esgotado",
     subtext: "Você perdeu uma vida por não decidir a tempo.",
+    applyBonus: false,
   });
 }
 
@@ -245,6 +442,33 @@ function loseLife(reason) {
   if (lives === 0) {
     gameState = "lost";
   }
+}
+
+function getCompanyLogoUrl(companyName) {
+  if (!companyName) return null;
+  
+  const logoMap = {
+    "Americanas": "https://logo.clearbit.com/americanas.com.br",
+    "Nubank": "https://logo.clearbit.com/nubank.com.br",
+    "Google": "https://logo.clearbit.com/google.com",
+    "GitHub": "https://logo.clearbit.com/github.com",
+    "iFood": "https://logo.clearbit.com/ifood.com.br",
+    "Magalu": "https://logo.clearbit.com/magazineluiza.com.br",
+    "Netflix": "https://logo.clearbit.com/netflix.com",
+    "Serviço de Streaming": "https://logo.clearbit.com/netflix.com",
+  };
+  
+  if (logoMap[companyName]) {
+    return logoMap[companyName];
+  }
+  
+  for (const [key, url] of Object.entries(logoMap)) {
+    if (companyName.includes(key)) {
+      return url;
+    }
+  }
+  
+  return null;
 }
 
 function renderMessage(msg) {
@@ -265,19 +489,19 @@ function renderWhatsApp(data) {
   template.querySelector(".chat-time").textContent = data.time ?? "";
 
   const avatarEl = template.querySelector(".contact-avatar");
-  const initials = data.avatar?.text ?? data.contact?.slice(0, 2) ?? "?";
-  avatarEl.textContent = initials.toUpperCase();
-  if (data.avatar?.color) {
-    avatarEl.style.background = data.avatar.color;
-  }
-
-  const tagsWrap = template.querySelector(".chat-tags");
-  if (data.tags?.length) {
-    tagsWrap.innerHTML = data.tags
-      .map((tag) => `<span class="chat-tag">${tag}</span>`)
-      .join("");
+  const logoUrl = getCompanyLogoUrl(data.contact);
+  
+  if (logoUrl) {
+    const initials = (data.avatar?.text ?? data.contact?.slice(0, 2) ?? "?").toUpperCase();
+    const bgColor = data.avatar?.color ?? "#54656f";
+    avatarEl.innerHTML = `<img src="${logoUrl}" alt="${data.contact}" style="width: 100%; height: 100%; object-fit: contain; border-radius: 50%; background: white; padding: 4px;" onerror="if(this.parentElement){this.style.display='none';this.parentElement.textContent='${initials}';this.parentElement.style.background='${bgColor}';}" />`;
+    avatarEl.style.background = "white";
   } else {
-    tagsWrap.remove();
+    const initials = data.avatar?.text ?? data.contact?.slice(0, 2) ?? "?";
+    avatarEl.textContent = initials.toUpperCase();
+    if (data.avatar?.color) {
+      avatarEl.style.background = data.avatar.color;
+    }
   }
 
   const list = template.querySelector(".whatsapp-messages");
@@ -291,7 +515,6 @@ function renderWhatsApp(data) {
   messageContentEl.innerHTML = "";
   messageContentEl.appendChild(template);
   
-  // Marcar links automaticamente após renderizar
   markLinksAsLinks();
 }
 
@@ -301,12 +524,21 @@ function renderEmail(data) {
     .content.cloneNode(true);
 
   const avatar = template.querySelector(".email-avatar");
-  avatar.textContent =
-    data.avatarText ??
-    data.sender?.name?.slice(0, 2)?.toUpperCase() ??
-    "?";
-  if (data.avatarColor) {
-    avatar.style.background = data.avatarColor;
+  const logoUrl = getCompanyLogoUrl(data.sender?.name);
+  
+  if (logoUrl) {
+    const initials = (data.avatarText ?? data.sender?.name?.slice(0, 2)?.toUpperCase() ?? "?");
+    const bgColor = data.avatarColor ?? "#5f6368";
+    avatar.innerHTML = `<img src="${logoUrl}" alt="${data.sender?.name ?? 'Remetente'}" style="width: 100%; height: 100%; object-fit: contain; border-radius: 50%; background: white; padding: 4px;" onerror="if(this.parentElement){this.style.display='none';this.parentElement.textContent='${initials}';this.parentElement.style.background='${bgColor}';}" />`;
+    avatar.style.background = "white";
+  } else {
+    avatar.textContent =
+      data.avatarText ??
+      data.sender?.name?.slice(0, 2)?.toUpperCase() ??
+      "?";
+    if (data.avatarColor) {
+      avatar.style.background = data.avatarColor;
+    }
   }
 
   template.querySelector(".sender-name").textContent =
@@ -332,9 +564,32 @@ function renderEmail(data) {
   template.querySelector(".email-body").innerHTML = data.bodyHtml ?? "";
 
   const attachmentRow = template.querySelector(".email-attachments");
-  if (data.attachments?.length) {
+  if (data.attachments?.length && currentMessage) {
+    const messageId = currentMessage.id;
+    const suspiciousElements = currentMessage.suspiciousElements || [];
+    const falsePositives = currentMessage.falsePositives || [];
+    
     attachmentRow.innerHTML = data.attachments
-      .map((file) => `<span class="attachment-chip">${file}</span>`)
+      .map((file, index) => {
+        const attachmentId = `${messageId}-attachment-${index}`;
+        
+        const isSuspicious = suspiciousElements.some(el => el.id === attachmentId);
+        const isFalsePositive = falsePositives.some(el => el.id === attachmentId);
+        
+        let className, dataAttr;
+        if (isSuspicious) {
+          className = "suspect";
+          dataAttr = "data-suspect";
+        } else if (isFalsePositive) {
+          className = "false-positive";
+          dataAttr = "data-false-positive";
+        } else {
+          className = currentMessage.isPhishing ? "suspect" : "false-positive";
+          dataAttr = currentMessage.isPhishing ? "data-suspect" : "data-false-positive";
+        }
+        
+        return `<span class="attachment-chip ${className}" ${dataAttr}="${attachmentId}">${file}</span>`;
+      })
       .join("");
   } else {
     attachmentRow.remove();
@@ -343,8 +598,28 @@ function renderEmail(data) {
   messageContentEl.innerHTML = "";
   messageContentEl.appendChild(template);
   
-  // Marcar links automaticamente após renderizar
   markLinksAsLinks();
+}
+
+function isUrl(text) {
+  const urlPattern = /([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(\/[^\s]*)?/;
+  return urlPattern.test(text);
+}
+
+function markLinksAsLinks() {
+  document.querySelectorAll(".suspect").forEach((span) => {
+    const text = span.textContent || span.innerText || "";
+    if (isUrl(text) || span.dataset.suspect?.includes("link") || span.dataset.suspect?.includes("url")) {
+      span.classList.add("is-link");
+    }
+  });
+  
+  document.querySelectorAll(".false-positive").forEach((span) => {
+    const text = span.textContent || span.innerText || "";
+    if (isUrl(text) || span.dataset.falsePositive?.includes("link") || span.dataset.falsePositive?.includes("url")) {
+      span.classList.add("is-link");
+    }
+  });
 }
 
 function enterClassificationPhase() {
@@ -354,7 +629,6 @@ function enterClassificationPhase() {
   feedbackPanel.classList.add("hidden");
   statusLabel.textContent = "Classifique a mensagem";
   enableSuspects(false);
-  // Reabilita interação com elementos (será desabilitado novamente quando necessário)
   document.querySelectorAll(".suspect").forEach((span) => {
     span.style.pointerEvents = "";
     span.style.cursor = "";
@@ -362,60 +636,60 @@ function enterClassificationPhase() {
 }
 
 function enterSuspectPhase() {
-  // Proteção: não entra na fase de suspeitos se já estiver completada
   if (phase === "completed") {
     return;
   }
   
   phase = "suspect";
+  clickedFalsePositives = new Set();
+  foundSuspects = new Set();
+  
   classificationActions.classList.add("hidden");
-  // Mostra o painel apenas se a fase for "suspect" (não "completed")
   suspectActions.style.setProperty("display", "block", "important");
   statusLabel.textContent =
     "Acertou! Agora aponte os elementos suspeitos desta mensagem.";
   enableSuspects(true);
-  // Reabilita interação com elementos suspeitos
-  document.querySelectorAll(".suspect").forEach((span) => {
+  document.querySelectorAll(".suspect, .false-positive").forEach((span) => {
     span.style.pointerEvents = "auto";
     span.style.cursor = "pointer";
   });
   startTimer(Math.max(timeLeft, 15));
 }
 
-function isUrl(text) {
-  // Detecta padrões de URL (domínios com .com, .br, .io, etc.)
-  const urlPattern = /([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(\/[^\s]*)?/;
-  return urlPattern.test(text);
-}
-
-function markLinksAsLinks() {
-  // Marca todos os elementos suspect que contêm URLs como links
-  document.querySelectorAll(".suspect").forEach((span) => {
-    const text = span.textContent || span.innerText || "";
-    if (isUrl(text) || span.dataset.suspect?.includes("link") || span.dataset.suspect?.includes("url")) {
-      span.classList.add("is-link");
-    }
-  });
-}
-
 function enableSuspects(active) {
   document.querySelectorAll(".suspect").forEach((span) => {
     if (!active) {
-      span.classList.remove("active");
-      span.classList.remove("visible"); // Remove destaque visual
-      span.classList.remove("disabled"); // Remove disabled para permitir interação
-      // NÃO remove is-link aqui - links devem permanecer estilizados como links
+      span.classList.remove("review-selected");
+      span.classList.remove("visible");
+      span.classList.remove("disabled");
+      span.classList.remove("suspect-correct", "suspect-missed");
     } else {
-      span.classList.add("visible"); // Adiciona destaque visual apenas na fase de suspeitos
-      // Garante que links continuem marcados (já devem estar marcados por markLinksAsLinks)
+      span.classList.add("visible");
       const text = span.textContent || span.innerText || "";
       if (isUrl(text) || span.dataset.suspect?.includes("link") || span.dataset.suspect?.includes("url")) {
         span.classList.add("is-link");
       }
-      // Aplica disabled apenas se já estiver selecionado (para feedback visual)
       const alreadyFound = foundSuspects.has(span.dataset.suspect);
+      span.classList.toggle("review-selected", alreadyFound);
       span.classList.toggle("disabled", alreadyFound);
-      // Mas mantém clicável mesmo se disabled (para permitir des-seleção)
+    }
+  });
+  
+  document.querySelectorAll(".false-positive").forEach((span) => {
+    if (!active) {
+      span.classList.remove("review-selected");
+      span.classList.remove("visible");
+      span.classList.remove("disabled");
+      span.classList.remove("false-positive-wrong", "false-positive-avoided");
+    } else {
+      span.classList.add("visible");
+      const text = span.textContent || span.innerText || "";
+      if (isUrl(text) || span.dataset.falsePositive?.includes("link") || span.dataset.falsePositive?.includes("url")) {
+        span.classList.add("is-link");
+      }
+      const alreadyClicked = clickedFalsePositives.has(span.dataset.falsePositive);
+      span.classList.toggle("review-selected", alreadyClicked);
+      span.classList.toggle("disabled", alreadyClicked);
     }
   });
 }
@@ -434,23 +708,26 @@ function updateScoreBoard() {
     const total = messages.length;
     roundProgressEl.textContent = `${Math.min(answered, total)}/${total}`;
   }
-  // Update progress bar (max 1000 points for full bar)
   if (progressFillEl) {
     const maxScore = 1000;
-    const progress = Math.min((score / maxScore) * 100, 100);
+    const progress = Math.max(0, Math.min((score / maxScore) * 100, 100));
     progressFillEl.style.width = `${progress}%`;
   }
 }
 
 function endRound(success, feedback, options = {}) {
   clearInterval(timerId);
-  applyTimeBonus();
+  resetTimerDisplay();
+  if (options.applyBonus === true) {
+    applyTimeBonus();
+  }
   updateScoreBoard();
   showFeedback(feedback ?? buildDefaultFeedback(success), {
     success,
     headline: options.headline,
     subtext: options.subtext,
     endState: gameState,
+    scoringSummary: options.scoringSummary,
   });
 }
 
@@ -483,6 +760,7 @@ function showFeedback({ summary, items }, options = {}) {
     headline,
     subtext,
     endState = "active",
+    scoringSummary,
   } = options;
 
   const isLost = endState === "lost";
@@ -515,6 +793,52 @@ function showFeedback({ summary, items }, options = {}) {
       ? "Excelente leitura! Continue atento aos próximos desafios."
       : "Revise os pontos abaixo para melhorar sua identificação.");
 
+  let scoringSummaryMarkup = "";
+  if (scoringSummary) {
+    const { classificationPoints, timeBonus, suspiciousElementsCount, suspiciousElementsPoints, missingElementsCount, missingElementsPoints, falsePositivesCount, falsePositivesPoints, netPoints } = scoringSummary;
+    const netSign = netPoints >= 0 ? "+" : "";
+    const netClass = netPoints >= 0 ? "positive" : "negative";
+    
+    scoringSummaryMarkup = `
+      <div class="scoring-summary">
+        ${classificationPoints !== undefined ? `
+        <div class="scoring-row positive">
+          <span>Classificação correta</span>
+          <strong>+${classificationPoints} pts</strong>
+        </div>
+        ` : ''}
+        ${timeBonus !== undefined && timeBonus > 0 ? `
+        <div class="scoring-row positive">
+          <span>Bônus de tempo</span>
+          <strong>+${timeBonus} pts</strong>
+        </div>
+        ` : ''}
+        ${suspiciousElementsCount > 0 ? `
+        <div class="scoring-row positive">
+          <span>${suspiciousElementsCount} elemento${suspiciousElementsCount !== 1 ? 's' : ''} suspeito${suspiciousElementsCount !== 1 ? 's' : ''} correto${suspiciousElementsCount !== 1 ? 's' : ''}</span>
+          <strong>+${suspiciousElementsPoints} pts</strong>
+        </div>
+        `: ''}
+        ${missingElementsCount > 0 ? `
+        <div class="scoring-row negative">
+          <span>${missingElementsCount} elemento${missingElementsCount !== 1 ? 's' : ''} suspeito${missingElementsCount !== 1 ? 's' : ''} não encontrado${missingElementsCount !== 1 ? 's' : ''}</span>
+          <strong>-${missingElementsPoints} pts</strong>
+        </div>
+        ` : ''}
+        ${falsePositivesCount > 0 ? `
+        <div class="scoring-row negative">
+          <span>${falsePositivesCount} falso${falsePositivesCount !== 1 ? 's' : ''} positivo${falsePositivesCount !== 1 ? 's' : ''}</span>
+          <strong>-${falsePositivesPoints} pts</strong>
+        </div>
+        ` : ''}
+        <div class="scoring-row total ${netClass}">
+          <span>Total</span>
+          <strong>${netSign}${netPoints} pts</strong>
+        </div>
+      </div>
+    `;
+  }
+
   const itemsMarkup = items
     ? items
         .map(
@@ -533,6 +857,7 @@ function showFeedback({ summary, items }, options = {}) {
       <span>${resolvedSubtext}</span>
     </div>
     <p>${summary ?? "Continue atento!"}</p>
+    ${scoringSummaryMarkup}
     ${itemsMarkup}
   `;
   feedbackPanel.classList.remove("hidden");
@@ -553,8 +878,34 @@ function showFeedback({ summary, items }, options = {}) {
 }
 
 function getIndexFromId(id){
-  // Procura o índice da mensagem no array remainingMessages pelo id
   return remainingMessages.findIndex((msg) => msg.id === id);
+}
+
+function getRandomEmailIndex() {
+  const emailIndexes = remainingMessages
+    .map((msg, idx) => (msg.email ? idx : -1))
+    .filter(idx => idx !== -1);
+
+  if (emailIndexes.length === 0) {
+    console.log('huh!!')
+    return Math.floor(Math.random() * remainingMessages.length);
+  }
+
+  const randomIdx = Math.floor(Math.random() * emailIndexes.length);
+  return emailIndexes[randomIdx];
+}
+
+function getRandomWppIndex() {
+  const wppIndexes = remainingMessages
+    .map((msg, idx) => (msg.whatsapp ? idx : -1))
+    .filter(idx => idx !== -1);
+
+  if (wppIndexes.length === 0) {
+    return Math.floor(Math.random() * remainingMessages.length);
+  }
+
+  const randomIdx = Math.floor(Math.random() * wppIndexes.length);
+  return wppIndexes[randomIdx];
 }
 
 function prepareNextRound() {
@@ -565,15 +916,11 @@ function prepareNextRound() {
     handleVictory();
     return;
   }
-  // Reset explícito da fase e limpeza de estado
   phase = "classification";
   foundSuspects = new Set();
-  // Garante que o painel de suspeitos esteja escondido
   suspectActions.style.setProperty("display", "none", "important");
   
-  // Randomly select a message from remaining messages
-  // const randomIndex = Math.floor(Math.random() * remainingMessages.length);
-  const randomIndex = getIndexFromId('wa-reembolso-pix');
+  const randomIndex = Math.floor(Math.random() * remainingMessages.length);
   currentMessage = remainingMessages.splice(randomIndex, 1)[0];
   
   renderMessage(currentMessage);
@@ -583,6 +930,7 @@ function prepareNextRound() {
 
 function handleVictory() {
   clearInterval(timerId);
+  resetTimerDisplay();
   gameState = "won";
   showFeedback(
     {
@@ -613,18 +961,19 @@ function handleVictory() {
 
 function resetGame() {
   score = 0;
-  lives = 5;
+  lives = 3;
   gameState = "active";
-  phase = "classification"; // Reset explícito da fase
+  phase = "classification";
   closeEndModal();
   clearInterval(timerId);
+  resetTimerDisplay();
   initializeDeck();
   resetSessionStats();
   renderLives();
   updateScoreBoard();
   foundSuspects = new Set();
+  clickedFalsePositives = new Set();
   currentMessage = null;
-  // Garante que o painel de suspeitos esteja escondido
   suspectActions.style.setProperty("display", "none", "important");
   statusLabel.textContent = "Novo jogo iniciado! Foco total nas mensagens.";
   prepareNextRound();
@@ -633,8 +982,6 @@ function resetGame() {
 function handleClassification(choiceIsPhishing) {
   if (phase !== "classification") return;
   if (!currentMessage) return;
-
-  // SoundFX.click();
 
   const correct = choiceIsPhishing === currentMessage.isPhishing;
   sessionStats.rounds += 1;
@@ -654,17 +1001,30 @@ function handleClassification(choiceIsPhishing) {
   }
 
   if (correct) {
-    score += 50;
+    const classificationPoints = 50;
+    score += classificationPoints;
     updateScoreBoard();
     SoundFX.success();
+    
     if (currentMessage.isPhishing) {
-      
       foundSuspects = new Set();
       enterSuspectPhase();
     } else {
+      const timeBonus = Math.max(0, timeLeft) * 2;
+      score += timeBonus;
+      updateScoreBoard();
+      
+      const totalPoints = classificationPoints + timeBonus;
+      
       endRound(true, buildDefaultFeedback(true), {
         headline: "Boa leitura!",
         subtext: "Você reconheceu uma comunicação legítima sem gerar alarmes falsos.",
+        applyBonus: false,
+        scoringSummary: {
+          classificationPoints: classificationPoints,
+          timeBonus: timeBonus,
+          netPoints: totalPoints,
+        },
       });
     }
   } else {
@@ -681,12 +1041,37 @@ function handleClassification(choiceIsPhishing) {
       subtext: choiceIsPhishing
         ? "A mensagem era segura. Observe remetente e contexto antes de acusar."
         : "Esta mensagem era maliciosa. Veja abaixo os sinais que você perdeu.",
+      applyBonus: false,
     });
   }
 }
 
 function handleSuspectClick(event) {
   if (phase !== "suspect" || phase === "completed") return;
+
+  const falsePositiveTarget = event.target.closest(".false-positive");
+  if (falsePositiveTarget) {
+    const falsePositiveId = falsePositiveTarget.dataset.falsePositive;
+    
+    const isFalsePositive = currentMessage.falsePositives?.some(
+      (item) => item.id === falsePositiveId
+    );
+    
+    if (isFalsePositive) {
+      if (clickedFalsePositives.has(falsePositiveId)) {
+        clickedFalsePositives.delete(falsePositiveId);
+        falsePositiveTarget.classList.remove("review-selected");
+        falsePositiveTarget.classList.remove("disabled");
+        SoundFX.ping();
+      } else {
+        SoundFX.ping();
+        clickedFalsePositives.add(falsePositiveId);
+        falsePositiveTarget.classList.add("review-selected");
+        falsePositiveTarget.classList.add("disabled");
+      }
+      return;
+    }
+  }
 
   const target = event.target.closest(".suspect");
   if (!target) {
@@ -696,124 +1081,144 @@ function handleSuspectClick(event) {
 
   const suspectId = target.dataset.suspect;
   
-  // Check if it's a false positive first
-  const isFalsePositive = currentMessage.falsePositives?.some(
-    (item) => item.id === suspectId
-  );
-  
-  if (isFalsePositive) {
-    // User clicked on a false positive - they lose a life
-    const falsePositiveData = currentMessage.falsePositives.find(
-      (item) => item.id === suspectId
-    );
-    
-    loseLife("Falso positivo! Esse elemento não é suspeito.");
-    
-    // Mark it visually as wrong
-    target.classList.add("false-positive");
-    target.style.pointerEvents = "none";
-    
-    // End the suspect phase and show feedback
-    phase = "completed";
-    suspectActions.style.setProperty("display", "none", "important");
-    document.querySelectorAll(".suspect").forEach((span) => {
-      span.style.pointerEvents = "none";
-      span.style.cursor = "default";
-    });
-    
-    endRound(false, {
-      summary: falsePositiveData?.explanation || "Você marcou um elemento que não é suspeito. Preste mais atenção aos detalhes.",
-      items: [
-        {
-          title: "Falso positivo",
-          detail: falsePositiveData?.explanation || "Nem tudo que parece suspeito realmente é. Analise cuidadosamente antes de marcar.",
-        },
-      ],
-    }, {
-      headline: "Falso positivo",
-      subtext: "Você perdeu uma vida por marcar um elemento que não é suspeito.",
-    });
-    
-    return;
-  }
-  
   const valid = currentMessage.suspiciousElements?.some(
     (item) => item.id === suspectId
   );
   
   if (!valid) {
-    // Clicou em elemento que não é suspeito nem false positive
     sessionStats.wrongClicks += 1;
-    // Não atualiza pontuação aqui - só ao concluir análise
-    // Não mostra mensagem de erro
     return;
   }
 
-  // Toggle: se já está selecionado, des-seleciona
   if (foundSuspects.has(suspectId)) {
     foundSuspects.delete(suspectId);
-    target.classList.remove("active");
+    target.classList.remove("review-selected");
     target.classList.remove("disabled");
-    // Não mostra mensagem
+    SoundFX.ping();
   } else {
-    // Seleciona o elemento
     SoundFX.ping();
     foundSuspects.add(suspectId);
-    target.classList.add("active");
+    target.classList.add("review-selected");
     target.classList.add("disabled");
-    // Não mostra mensagem
   }
 }
 
 function concludeSuspectPhase() {
-  // Previne múltiplas execuções
   if (phase === "completed") return;
-  SoundFX.click(); // <--- CLICK SOUND on button press
+  SoundFX.click();
   
-  // Esconde o painel imediatamente para prevenir múltiplos cliques
   suspectActions.style.setProperty("display", "none", "important");
   
-  // Muda a fase para prevenir interações adicionais (antes de qualquer outra operação)
   phase = "completed";
   
-  // Muda o label para "Análise concluída!"
   statusLabel.textContent = "Análise concluída!";
   
-  // Desabilita interação com elementos suspeitos
-  document.querySelectorAll(".suspect").forEach((span) => {
+  document.querySelectorAll(".suspect, .false-positive").forEach((span) => {
     span.style.pointerEvents = "none";
     span.style.cursor = "default";
   });
   
-  // Calcula pontuação baseada nos elementos selecionados
+  document.querySelectorAll(".suspect, .false-positive").forEach((span) => {
+    span.classList.remove("review-selected");
+  });
+  
   const totalSuspects = currentMessage.suspiciousElements?.length || 0;
   const selectedCount = foundSuspects.size;
   const missingCount = totalSuspects - selectedCount;
   
-  // Pontuação: +25 por cada elemento correto selecionado, -10 por cada elemento não selecionado
-  const suspectScore = (selectedCount * 25) - (missingCount * 10);
-  score += Math.max(0, suspectScore);
+  currentMessage.suspiciousElements?.forEach((element) => {
+    const elementSpan = document.querySelector(`[data-suspect="${element.id}"]`);
+    if (elementSpan) {
+      if (foundSuspects.has(element.id)) {
+        elementSpan.classList.add("suspect-correct");
+      } else {
+        elementSpan.classList.add("suspect-missed");
+      }
+    }
+  });
   
-  // Atualiza estatísticas
+  const falsePositiveCount = clickedFalsePositives.size;
+  
+  currentMessage.falsePositives?.forEach((element) => {
+    const elementSpan = document.querySelector(`[data-false-positive="${element.id}"]`);
+    if (elementSpan) {
+      if (clickedFalsePositives.has(element.id)) {
+        elementSpan.classList.add("false-positive-wrong");
+      } else {
+        elementSpan.classList.add("false-positive-avoided");
+      }
+    }
+  });
+  
+  const suspectScore = (selectedCount * 25) - (missingCount * 10);
+  const falsePositivesPoints = falsePositiveCount * 30;
+  
+  score += suspectScore;
+  score -= falsePositivesPoints;
+  
+  const falsePositiveItems = [];
+  if (falsePositiveCount > 0) {
+    sessionStats.falsePositives += falsePositiveCount;
+    
+    clickedFalsePositives.forEach((fpId) => {
+      const fpData = currentMessage.falsePositives?.find((item) => item.id === fpId);
+      if (fpData) {
+        falsePositiveItems.push({
+          title: `Falso positivo: ${fpData.label}`,
+          detail: fpData.explanation,
+        });
+      }
+    });
+  }
+  
   sessionStats.suspectHits = selectedCount;
   sessionStats.suspectMisses = missingCount;
   
-  // Penaliza cliques errados
   if (sessionStats.wrongClicks > 0) {
-    score = Math.max(0, score - (sessionStats.wrongClicks * 15));
+    score -= (sessionStats.wrongClicks * 15);
   }
   
   updateScoreBoard();
   
-  endRound(true, buildDefaultFeedback(true), {
-    headline:
-      missingCount === 0
-        ? "Phishing desvendado!"
-        : "Análise concluída",
+  const classificationPoints = 50;
+  const timeBonus = Math.max(0, timeLeft) * 2;
+  const suspiciousElementsPoints = selectedCount * 25;
+  const missingElementsPoints = missingCount * 10;
+  const suspectPhaseNetPoints = suspectScore - falsePositivesPoints;
+  const totalNetPoints = classificationPoints + timeBonus + suspectPhaseNetPoints;
+  
+  const defaultFeedback = buildDefaultFeedback(true);
+  const feedbackItems = [...(defaultFeedback.items || [])];
+  
+  if (falsePositiveItems.length > 0) {
+    feedbackItems.push(...falsePositiveItems);
+  }
+  
+  const success = falsePositiveCount === 0 && missingCount === 0;
+  
+  endRound(success, {
+    summary: defaultFeedback.summary,
+    items: feedbackItems,
+  }, {
+    headline: "Análise concluída",
     subtext:
-      missingCount === 0
+      falsePositiveCount > 0
+        ? `Você marcou ${falsePositiveCount} elemento(s) que não são suspeitos. Veja abaixo por que eles não são suspeitos.`
+        : missingCount === 0
         ? "Você identificou todos os elementos suspeitos."
         : "Alguns sinais passaram despercebidos. Veja quais abaixo.",
+    applyBonus: true,
+    scoringSummary: {
+      classificationPoints: classificationPoints,
+      timeBonus: timeBonus,
+      suspiciousElementsCount: selectedCount,
+      suspiciousElementsPoints: suspiciousElementsPoints,
+      missingElementsCount: missingCount,
+      missingElementsPoints: missingElementsPoints,
+      falsePositivesCount: falsePositiveCount,
+      falsePositivesPoints: falsePositivesPoints,
+      netPoints: totalNetPoints,
+    },
   });
 }
 
@@ -833,9 +1238,7 @@ function init() {
     }
   });
   suspectDoneBtn.addEventListener("click", () => {
-    // Esconde o botão imediatamente para prevenir múltiplos cliques
     suspectActions.style.setProperty("display", "none", "important");
-    // Chama a função de conclusão
     concludeSuspectPhase();
   });
 
@@ -871,7 +1274,27 @@ function init() {
   if (!tutorialStartBtn) {
     prepareNextRound();
   }
+
+  let wasPlayingBeforeBlur = false;
+  const music = document.getElementById('bgMusic');
+  if (music) {
+    music.volume = 0.05;
+    // Don't autoplay - wait for user interaction
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (!music) return;
+    
+    if (document.hidden) {
+      wasPlayingBeforeBlur = !music.paused;
+      if (wasPlayingBeforeBlur) {
+        music.pause();
+      }
+    } else {
+      if (wasPlayingBeforeBlur && music.paused) {
+        music.play().catch(e => console.log("Could not resume music:", e));
+      }
+    }
+  });
 }
 
 init();
-
