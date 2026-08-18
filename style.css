@@ -704,7 +704,7 @@ body {
 
 /* --- 1. SIMULAÇÃO WHATSAPP (Light Mode) --- */
 .whatsapp-card {
-  background-image: url("https://user-images.githubusercontent.com/15075759/28719144-86dc0f70-73b1-11e7-911d-60d70fcded21.png");
+  background-image: url("./assets/whatsapp-bg.png");
   font-family: var(--font-app);
   border-radius: 0;
   height: 100%;
@@ -1506,4 +1506,15 @@ body {
   .hud-panel { min-width: 45%; margin-bottom: 10px; }
   .message-panel { height: 60vh; }
   .action-panel { height: 50vh; }
+}
+/* Logo inside an avatar slot. These rules were an inline style="" attribute on
+   an img built through innerHTML; they moved here when the avatar started being
+   built with DOM calls, so the markup no longer carries presentation. */
+.avatar-logo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 50%;
+  background: white;
+  padding: 4px;
 }

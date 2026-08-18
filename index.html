@@ -2,7 +2,42 @@
 <html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
+    <!--
+      Content-Security-Policy.
+
+      GitHub Pages serves static files and cannot set response headers, so the
+      policy lives in markup and has to stay above the <link> tags below —
+      anything earlier in the document is outside it.
+
+      Built on default-src 'none', so every capability is named. The game makes
+      no network requests of its own, hence connect-src 'none'; the sounds are
+      synthesised through WebAudio and the only media is the local soundtrack.
+
+      style-src keeps 'unsafe-inline' because the message cards are assembled as
+      HTML strings carrying style="" attributes, and a style attribute cannot be
+      hashed. Script injection is blocked regardless, which is the part that
+      matters: there is no inline script left in this page.
+
+      logo.clearbit.com serves the brand logos on the simulated messages. It is
+      listed under img-src only, so it can never become a script source.
+
+      frame-ancestors, report-uri and sandbox are header-only and are ignored in
+      a meta tag; Pages cannot send them at all.
+    -->
+    <meta http-equiv="Content-Security-Policy" content="
+      default-src 'none';
+      script-src 'self';
+      style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+      font-src https://fonts.gstatic.com;
+      img-src 'self' data: https://logo.clearbit.com;
+      media-src 'self';
+      connect-src 'none';
+      base-uri 'none';
+      form-action 'none';
+    ">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>Detetive Virtual - Protocolo Cyber</title>
     <link rel="stylesheet" href="./style.css" />
     
@@ -16,10 +51,10 @@
     </audio>
 
     <div class="ui-controls">
-      <button onclick="toggleMusic()" class="hud-btn small" onmouseenter="SoundFX.hover()">
+      <button id="toggle-music" class="hud-btn small">
         <span class="icon">🎵</span> SOM
       </button>
-      <div class="history-fab hud-btn small" id="open-history" aria-label="Abrir histórico" onmouseenter="SoundFX.hover()">
+      <div class="history-fab hud-btn small" id="open-history" aria-label="Abrir histórico">
         <span class="icon">📜</span> LOGS
       </div>
     </div>
@@ -91,11 +126,11 @@
           </div>
 
           <div class="actions classification" id="classification-actions">
-            <button class="action-btn safe" id="safe-btn" onmouseenter="SoundFX.hover()">
+            <button class="action-btn safe" id="safe-btn">
               <span class="btn-glitch"></span>
               SEGURO
             </button>
-            <button class="action-btn phish" id="phish-btn" onmouseenter="SoundFX.hover()">
+            <button class="action-btn phish" id="phish-btn">
               <span class="btn-glitch"></span>
               PHISHING
             </button>
@@ -106,7 +141,7 @@
               <p>⚠️ AMEACA DETECTADA</p>
               <small>Clique nos elementos suspeitos na tela ao lado.</small>
             </div>
-            <button class="action-btn secondary" id="finalizar-suspeita" onmouseenter="SoundFX.hover()">
+            <button class="action-btn secondary" id="finalizar-suspeita">
               CONFIRMAR ANÁLISE
             </button>
           </div>
@@ -114,7 +149,7 @@
           <div class="feedback hidden" id="feedback-panel">
             <h2 class="glitch-text">RELATÓRIO</h2>
             <div id="feedback-text" class="custom-scroll"></div>
-            <button class="action-btn primary" id="next-round" onmouseenter="SoundFX.hover()">PRÓXIMO ARQUIVO</button>
+            <button class="action-btn primary" id="next-round">PRÓXIMO ARQUIVO</button>
           </div>
 
         </section>
@@ -173,7 +208,7 @@
         <ul class="history-list custom-scroll" id="history-list">
           <li class="empty">Nenhum registro encontrado.</li>
         </ul>
-        <button class="action-btn secondary small" id="close-history" onmouseenter="SoundFX.hover()">FECHAR</button>
+        <button class="action-btn secondary small" id="close-history">FECHAR</button>
       </div>
     </div>
 
@@ -189,7 +224,7 @@
             <li>4. Cuidado, evite clicar em <strong>falsos positivos</strong>.</li>
           </ul>
         </div>
-        <button class="action-btn primary" id="tutorial-start" onmouseenter="SoundFX.hover()">INICIAR SISTEMA</button>
+        <button class="action-btn primary" id="tutorial-start">INICIAR SISTEMA</button>
       </div>
     </div>
 
@@ -200,8 +235,8 @@
         <p id="modal-summary" class="modal-summary"></p>
         <ul id="modal-stats" class="modal-stats"></ul>
         <div class="modal-actions">
-          <button class="action-btn secondary" id="close-modal" onmouseenter="SoundFX.hover()">SAIR</button>
-          <button class="action-btn primary" id="retry-modal" onmouseenter="SoundFX.hover()">REINICIAR</button>
+          <button class="action-btn secondary" id="close-modal">SAIR</button>
+          <button class="action-btn primary" id="retry-modal">REINICIAR</button>
         </div>
       </div>
     </div>

@@ -444,6 +444,39 @@ function loseLife(reason) {
   }
 }
 
+/**
+ * Draw a company logo into an avatar slot, falling back to initials.
+ *
+ * Built with DOM calls rather than an innerHTML string carrying an onerror=""
+ * attribute. An inline handler is inline script as far as the policy is
+ * concerned, so under script-src 'self' the old version silently did nothing
+ * and a logo that failed to load left an empty circle instead of the initials.
+ * Clearbit going down, an ad blocker, or a plane with no wifi all hit that path.
+ *
+ * It also stops interpolating initials and colours into an HTML attribute,
+ * which would have broken the markup the moment a name contained a quote.
+ */
+function renderAvatar(host, logoUrl, altText, initials, bgColor) {
+  const showInitials = () => {
+    host.textContent = initials;
+    if (bgColor) host.style.background = bgColor;
+  };
+
+  if (!logoUrl) {
+    showInitials();
+    return;
+  }
+
+  const img = document.createElement("img");
+  img.alt = altText;
+  img.className = "avatar-logo";
+  img.addEventListener("error", showInitials, { once: true });
+  img.src = logoUrl;
+
+  host.replaceChildren(img);
+  host.style.background = "white";
+}
+
 function getCompanyLogoUrl(companyName) {
   if (!companyName) return null;
   
@@ -491,18 +524,13 @@ function renderWhatsApp(data) {
   const avatarEl = template.querySelector(".contact-avatar");
   const logoUrl = getCompanyLogoUrl(data.contact);
   
-  if (logoUrl) {
-    const initials = (data.avatar?.text ?? data.contact?.slice(0, 2) ?? "?").toUpperCase();
-    const bgColor = data.avatar?.color ?? "#54656f";
-    avatarEl.innerHTML = `<img src="${logoUrl}" alt="${data.contact}" style="width: 100%; height: 100%; object-fit: contain; border-radius: 50%; background: white; padding: 4px;" onerror="if(this.parentElement){this.style.display='none';this.parentElement.textContent='${initials}';this.parentElement.style.background='${bgColor}';}" />`;
-    avatarEl.style.background = "white";
-  } else {
-    const initials = data.avatar?.text ?? data.contact?.slice(0, 2) ?? "?";
-    avatarEl.textContent = initials.toUpperCase();
-    if (data.avatar?.color) {
-      avatarEl.style.background = data.avatar.color;
-    }
-  }
+  renderAvatar(
+    avatarEl,
+    logoUrl,
+    data.contact ?? "",
+    (data.avatar?.text ?? data.contact?.slice(0, 2) ?? "?").toUpperCase(),
+    data.avatar?.color ?? (logoUrl ? "#54656f" : null)
+  );
 
   const list = template.querySelector(".whatsapp-messages");
   data.messages.forEach((msg) => {
@@ -526,20 +554,13 @@ function renderEmail(data) {
   const avatar = template.querySelector(".email-avatar");
   const logoUrl = getCompanyLogoUrl(data.sender?.name);
   
-  if (logoUrl) {
-    const initials = (data.avatarText ?? data.sender?.name?.slice(0, 2)?.toUpperCase() ?? "?");
-    const bgColor = data.avatarColor ?? "#5f6368";
-    avatar.innerHTML = `<img src="${logoUrl}" alt="${data.sender?.name ?? 'Remetente'}" style="width: 100%; height: 100%; object-fit: contain; border-radius: 50%; background: white; padding: 4px;" onerror="if(this.parentElement){this.style.display='none';this.parentElement.textContent='${initials}';this.parentElement.style.background='${bgColor}';}" />`;
-    avatar.style.background = "white";
-  } else {
-    avatar.textContent =
-      data.avatarText ??
-      data.sender?.name?.slice(0, 2)?.toUpperCase() ??
-      "?";
-    if (data.avatarColor) {
-      avatar.style.background = data.avatarColor;
-    }
-  }
+  renderAvatar(
+    avatar,
+    logoUrl,
+    data.sender?.name ?? "Remetente",
+    data.avatarText ?? data.sender?.name?.slice(0, 2)?.toUpperCase() ?? "?",
+    data.avatarColor ?? (logoUrl ? "#5f6368" : null)
+  );
 
   template.querySelector(".sender-name").textContent =
     data.sender?.name ?? "Remetente";
@@ -1266,6 +1287,23 @@ function init() {
       resetGame();
     });
   }
+
+  // Wired here rather than with onclick/onmouseenter in the markup. Inline
+  // handlers are inline script as far as the Content-Security-Policy is
+  // concerned, and keeping them would have forced script-src 'unsafe-inline',
+  // which is most of what the policy is there to prevent.
+  document.getElementById("toggle-music")?.addEventListener("click", toggleMusic);
+
+  // One delegated listener instead of ten. mouseover bubbles where mouseenter
+  // does not, so the sound is gated on the button actually changing — without
+  // that guard, moving between a button and the <span> inside it retriggers.
+  let lastHovered = null;
+  document.addEventListener("mouseover", (event) => {
+    const button = event.target.closest?.(".hud-btn, .action-btn, .text-btn");
+    if (button === lastHovered) return;
+    lastHovered = button;
+    if (button) SoundFX.hover();
+  });
 
   renderLives();
   initializeDeck();
